@@ -9,7 +9,7 @@
     "check-types": "turbo run check-types",
     "fix:android": "node scripts/patch-windows-cmake.mjs",
     "clean:android": "node scripts/patch-windows-cmake.mjs --clean",
-    "postinstall": "node scripts/patch-windows-cmake.mjs"
+    "postinstall": "node scripts/patch-windows-cmake.mjs && node scripts/ensure-electron.mjs"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",

@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kino Plus Web (`apps/web`)
+
+The **Kino Plus** web application built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, and shared UI primitives from [`@repo/ui`](../../packages/ui).
+
+---
+
+## Features
+
+- **Home & Discovery**: Curated rails for trending titles, binge-worthy shows, trailers, genres, and leaving-soon titles.
+- **Dedicated Catalogs**: Browse views for Movies (`/movies`), TV Shows (`/tv`), Anime (`/anime`), Categories (`/categories` & `/category`), and instant Search (`/search`).
+- **Unified Movie & TV Details**: Shared `@repo/ui/media-details-view` experience featuring:
+  - Backdrop hero with title logo, content rating, score, runtime/seasons, genres, Watch Trailer modal, Watchlist toggle, and Share link.
+  - Inline TV series tabs for **Episodes** (season tabs + episode carousel), **Series graph** (episode rating heatmap), and **Where to watch** (streaming/rent/buy providers).
+  - Cast & Crew, Trailers & Extras, and related title sliders.
+- **Watchlist & Account Management**: Persistent watchlist (`/watchlist`), profile settings (`/account`), and active device sessions (`/account/sessions`).
+- **Authentication**: Google OAuth via `apps/api` with automatic token refresh.
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Run the Kino Plus backend API (`apps/api`) locally or point `NEXT_PUBLIC_API_URL` to a running instance (defaults to `http://localhost:5000`).
+
+### Development
+
+From the repository root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm turbo run dev --filter=web
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Or from `apps/web`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Learn More
+### Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Script | Description |
+| :--- | :--- |
+| `pnpm dev` | Start Next.js development server |
+| `pnpm build` | Create production Next.js build |
+| `pnpm start` | Start production server |
+| `pnpm check-types` | Run `tsc --noEmit` |
+| `pnpm lint` | Run ESLint |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+apps/web/src/
+├── app/
+│   ├── account/              # Profile & device session management pages
+│   ├── anime/                # Anime discovery page
+│   ├── auth/callback/        # OAuth callback handler
+│   ├── categories/           # Genre overview
+│   ├── category/             # Filtered category listing
+│   ├── movie/[id]/           # Movie details page
+│   ├── movies/               # Movies catalog page
+│   ├── search/               # Search results page
+│   ├── tv/                   # TV shows catalog page
+│   ├── tv/[id]/              # TV series details page
+│   └── watchlist/            # Personal watchlist page
+├── components/               # Web wrappers around @repo/ui & web-specific UI
+├── context/                  # AuthContext & UserDataContext
+└── lib/                      # API clients, auth helpers, categories, TMDb helpers
+```

@@ -82,6 +82,10 @@ Ensure you have the following installed on your machine:
 - `pnpm run check-types` - Type-check all packages with TypeScript compiler.
 - `pnpm run format` - Format all files with Prettier.
 
+> **Shared UI (`packages/ui`)**: Components in `@repo/ui` are consumed by both `apps/web` (React 19, Next.js `<Image>`) and `apps/desktop` (React 18, Electron/Vite). Keep shared components free of framework-specific imports by accepting `renderImage` or callback props, and avoid React 19-only hooks inside `packages/ui`.
+>
+> **App Documentation**: See the individual setup guides in [Web](./apps/web/README.md), [Desktop](./apps/desktop/README.md), [Mobile](./apps/mobile/README.md), and [API](./apps/api/README.md).
+
 ### Branch Naming Conventions
 
 Please use descriptive branch names prefixed with the relevant type:

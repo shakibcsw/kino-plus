@@ -1,30 +1,65 @@
-# React + TypeScript + Vite
+# Kino Plus Desktop (`apps/desktop`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Native desktop application for **Kino Plus** built with **Electron 30**, **Vite 5**, **React 18**, **Tailwind CSS v4**, and shared UI components from [`@repo/ui`](../../packages/ui).
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## Expanding the ESLint configuration
+- **Custom Desktop Chrome**: Frameless Electron window with draggable titlebar, native window controls, and sidebar navigation.
+- **Full Catalog Views**: Home, Movies, TV Shows, Anime, Categories, Watchlist, and Account & Sessions views.
+- **Unified Movie & TV Details**: Powered by `@repo/ui/media-details-view` to match the web experience:
+  - Hero backdrop, title logo, rating/certification badges, Watch Trailer modal, Watchlist toggle, and Share action.
+  - Inline TV series tabs for **Episodes** (season tabs + episode carousel), **Series graph** (episode rating heatmap), and **Where to watch** (opens provider links via Electron `shell.openExternal`).
+  - Cast & Crew, Trailers & Extras, and related title rails.
+- **Desktop Google OAuth**: Launches system browser authentication and receives tokens via a local loopback HTTP server (`127.0.0.1:45678/callback`) or the `kinoplus://` OS deep-link protocol.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+---
 
-- Configure the top-level `parserOptions` property like this:
+## Getting Started
 
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
+### Prerequisites
+
+- Ensure `apps/api` is running (defaults to `http://localhost:5000`, configurable via `VITE_API_URL`).
+
+### Development
+
+From the repository root:
+
+```bash
+pnpm turbo run dev --filter=desktop
 ```
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+Or from `apps/desktop`:
+
+```bash
+pnpm dev
+```
+
+### Scripts
+
+| Script | Description |
+| :--- | :--- |
+| `pnpm dev` | Start Vite + Electron in development mode |
+| `pnpm build:vite` | Type-check and build renderer + Electron main/preload bundles |
+| `pnpm build` | Build bundles and package desktop installers with `electron-builder` |
+| `pnpm check-types` | Run `tsc --noEmit` |
+| `pnpm lint` | Run ESLint across TypeScript/TSX sources |
+| `pnpm preview` | Preview built Vite renderer |
+
+---
+
+## Project Structure
+
+```text
+apps/desktop/
+├── electron/
+│   ├── main.ts               # BrowserWindow lifecycle, loopback OAuth server, deep-link IPC
+│   └── preload.ts            # Context bridge exposing ipcRenderer helpers
+└── src/
+    ├── components/           # Sidebar, MediaRail, WatchProviders, SeriesRatingsGraph, etc.
+    ├── lib/                  # Backend API client, token refresh, categories
+    ├── views/                # Home, Movies, TV Shows, Anime, Categories, Watchlist, Details, Profile
+    ├── App.tsx               # Root desktop shell & navigation state
+    └── types.ts              # Desktop TypeScript interfaces
+```

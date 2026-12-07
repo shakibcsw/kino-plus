@@ -1,56 +1,65 @@
-# Welcome to your Expo app 👋
+# Kino Plus Mobile (`apps/mobile`)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Cross-platform mobile application for **Kino Plus** (Android & iOS) built with **Expo SDK 58**, **React Native 0.88**, **Expo Router**, and **NativeWind v4**.
 
-## Get started
+---
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Tabbed Navigation**: Home, Movies, TV Shows, Categories, and Settings (`src/app/(tabs)`).
+- **Rich Movie & TV Details (`src/app/details/[id].tsx`)**:
+  - Cinematic hero backdrop, title logo, rating, genres, Watch Trailer launcher, Watchlist toggle (`Watchlist` / `Saved`), and native Share sheet.
+  - Inline TV series **Episodes** browser with season selector and **Series Graph** ratings heatmap.
+  - **Where to Watch** streaming/rent/buy providers, Cast & Crew, Trailers & Extras, and related title rails.
+- **Search & Voice Search**: Full catalog search with voice recognition (`expo-speech-recognition`) and search history.
+- **Watchlist & Account**: Dedicated Watchlist screen (`/watchlist`), Account management (`/account`), Device Sessions manager (`/devices`), and TV QR scanner (`/components/tv-qr-scanner.tsx`).
+- **Authentication**: Native Google Sign-In (`@react-native-google-signin/google-signin`) with JWT tokens stored in `expo-secure-store`.
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## Getting Started
 
-In the output, you'll find options to open the app in a
+### Prerequisites
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- Node.js `>=24`, `pnpm`, and Android Studio / Xcode (or Expo Go / development build).
+- Running instance of `apps/api` configured in `apps/mobile/src/constants/api.ts`.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Development
 
-## Get a fresh project
-
-When you're ready, run:
+From the repository root:
 
 ```bash
-npm run reset-project
+pnpm turbo run dev --filter=mobile
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Or from `apps/mobile`:
 
-### Other setup steps
+```bash
+pnpm start          # Start Expo dev server
+pnpm android        # Build & run on Android
+pnpm ios            # Build & run on iOS
+pnpm web            # Run Expo web target
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+> **Windows Note:** If Android CMake path limits cause native build errors, run `pnpm run fix:android` from the repository root (or inside `apps/mobile`).
 
-## Learn more
+---
 
-To learn more about developing your project with Expo, look at the following resources:
+## Project Structure
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```text
+apps/mobile/src/
+├── app/
+│   ├── (tabs)/               # Home, Movies, TV Shows, Categories, Settings tabs
+│   ├── category/[category].tsx
+│   ├── details/[id].tsx      # Movie & TV details screen
+│   ├── account.tsx           # Account & profile management
+│   ├── devices.tsx           # Active sessions management
+│   ├── search.tsx            # Search & voice search
+│   └── watchlist.tsx         # Saved watchlist screen
+├── components/               # Reusable mobile components (SeriesRatingsGraph, WatchProviders, etc.)
+├── constants/                # API URLs, auth config, theme tokens
+├── context/                  # Auth, UserData, and tab-bar visibility contexts
+├── services/                 # API client, Google auth, movies, sessions, SecureStore
+└── utils/                    # Cache manager, country utils, structured logger
+```

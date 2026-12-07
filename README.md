@@ -26,10 +26,10 @@ Discover, track, and stream movies, TV series, and anime seamlessly across Web, 
 
 | Platform | Path | Tech Stack | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Web** | [`apps/web`](./apps/web) | **Next.js 16**, React 19, Tailwind CSS v4, React Icons | Server Components, responsive streaming dashboard, SEO optimized, watchlist & ratings |
-| **Mobile** | [`apps/mobile`](./apps/mobile) | **Expo SDK 58**, React Native 0.88, NativeWind v4, Expo Router | Cross-platform (iOS/Android), video player, QR scanner, voice search |
-| **Desktop** | [`apps/desktop`](./apps/desktop) | **Electron 30**, Vite 5, React 18, Tailwind CSS v4 | Native desktop client, seamless media playback |
-| **API** | [`apps/api`](./apps/api) | **Express 5**, TypeScript, PostgreSQL, AWS S3, TMDb API | RESTful backend, Passport Google OAuth2, JWT sessions, rate limiting, Winston logging |
+| **Web** | [`apps/web`](./apps/web/README.md) | **Next.js 16**, React 19, Tailwind CSS v4 | App Router, responsive discovery & search, shared `@repo/ui` details, watchlist & session management |
+| **Mobile** | [`apps/mobile`](./apps/mobile/README.md) | **Expo SDK 58**, React Native 0.88, NativeWind v4, Expo Router | Cross-platform (iOS/Android), series ratings graph, watch providers, voice search, TV QR scanner |
+| **Desktop** | [`apps/desktop`](./apps/desktop/README.md) | **Electron 30**, Vite 5, React 18, Tailwind CSS v4 | Native desktop client, shared `@repo/ui` movie & TV details, deep-link & loopback OAuth |
+| **API** | [`apps/api`](./apps/api/README.md) | **Express 5**, TypeScript, PostgreSQL, S3 Storage, TMDb API | RESTful backend, Passport Google OAuth2, JWT sessions, rate limiting, Winston logging |
 
 ---
 
@@ -37,7 +37,7 @@ Discover, track, and stream movies, TV series, and anime seamlessly across Web, 
 
 Kino Plus maintains modularity and high code reuse through internal packages:
 
-- **[`@repo/ui`](./packages/ui)**: Reusable cross-platform design system and UI components (`MediaCard`, `TrailerSlider`, `AuthPage`, `WatchlistGrid`, `KinoLogo`, `ShareDialog`).
+- **[`@repo/ui`](./packages/ui)**: Reusable cross-platform UI components shared across Web and Desktop (`MediaDetailsView`, `MediaCard`, `MediaSlider`, `TrailerCard`, `TrailerSlider`, `SeasonTabsList`, `SeriesRatingsGraph`, `WatchProviders`, `WatchlistGrid`, `AuthPage`, `GoogleSignInButton`, `KinoLogo`).
 - **[`@repo/eslint-config`](./packages/eslint-config)**: Shared ESLint flat configurations for Next.js, React, and base TypeScript packages.
 - **[`@repo/typescript-config`](./packages/typescript-config)**: Shared `tsconfig.json` configurations across the workspace.
 
@@ -61,6 +61,7 @@ kino-plus/
 │   ├── eslint-config/         # Reusable ESLint configs
 │   ├── typescript-config/     # Reusable TypeScript compiler configs
 │   └── ui/                    # Shared design system & UI components
+├── scripts/                   # Workspace setup & Windows build helpers
 ├── .gitignore
 ├── .npmrc
 ├── .prettierignore
