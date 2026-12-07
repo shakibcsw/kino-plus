@@ -117,7 +117,7 @@ export default function CategoriesHubPage() {
                 <Link
                   key={cat.id}
                   href={`/category?name=${encodeURIComponent(cat.name)}`}
-                  className={`group relative overflow-hidden rounded-xl bg-gradient-to-r ${cat.gradient} p-4 h-[84px] sm:h-[96px] md:h-[105px] flex items-center justify-center text-center shadow-lg transition-all duration-300 hover:scale-[1.04] hover:shadow-2xl hover:brightness-110 active:scale-95 border border-white/10 cursor-pointer`}
+                  className={`group relative overflow-hidden rounded-xl bg-gradient-to-r ${cat.gradient} p-4 h-[84px] sm:h-[96px] md:h-[105px] flex items-center justify-center text-center shadow-lg transition-all duration-300 hover:scale-[1.04] hover:shadow-2xl hover:brightness-110 active:scale-95 cursor-pointer`}
                 >
                   {/* Organic Wavy Ribbon Texture SVG Overlay */}
                   <svg

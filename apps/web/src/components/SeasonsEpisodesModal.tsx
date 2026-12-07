@@ -12,6 +12,7 @@ import {
   getTvSeriesRatings,
 } from "@/lib/tmdb";
 import SeriesRatingsGraph from "./SeriesRatingsGraph";
+import SeasonTabsList from "./SeasonTabsList";
 
 interface SeasonsEpisodesModalProps {
   isOpen: boolean;
@@ -198,24 +199,13 @@ export default function SeasonsEpisodesModal({
           {activeTab === "episodes" ? (
             <div className="flex flex-col gap-6">
               {validSeasons.length > 1 && (
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 bg-black/40 border border-white/10 rounded-2xl p-2.5">
-                  {validSeasons.map((season) => {
-                    const isSelected = season.seasonNumber === selectedSeason;
-                    return (
-                      <button
-                        key={season.seasonNumber}
-                        type="button"
-                        onClick={() => setSelectedSeason(season.seasonNumber)}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                          isSelected
-                            ? "bg-white text-black shadow-lg shadow-white/10 scale-105"
-                            : "bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white"
-                        }`}
-                      >
-                        Season {season.seasonNumber}
-                      </button>
-                    );
-                  })}
+                <div className="bg-black/40 border border-white/10 rounded-2xl p-2.5">
+                  <SeasonTabsList
+                    seasons={validSeasons}
+                    selectedSeason={selectedSeason}
+                    onSelectSeason={setSelectedSeason}
+                    variant="pills"
+                  />
                 </div>
               )}
 
@@ -225,7 +215,7 @@ export default function SeasonsEpisodesModal({
                   {Array.from({ length: 6 }).map((_, i) => (
                     <div
                       key={i}
-                      className="flex items-center gap-4 p-3 rounded-2xl bg-zinc-900/40 border border-white/5 animate-pulse"
+                      className="flex items-center gap-4 p-3 rounded-2xl bg-zinc-900/40 animate-pulse"
                     >
                       <div className="w-28 sm:w-36 aspect-video rounded-xl bg-zinc-800/60 shrink-0" />
                       <div className="flex-1 space-y-2">
@@ -246,7 +236,7 @@ export default function SeasonsEpisodesModal({
                           onSelectEpisode(selectedSeason, ep.episodeNumber);
                         }
                       }}
-                      className="group flex items-start gap-4 p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800/70 border border-white/5 hover:border-white/20 transition-all duration-200 cursor-pointer shadow-md"
+                      className="group flex items-start gap-4 p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800/70 transition-all duration-200 cursor-pointer shadow-md"
                     >
                       {/* Thumbnail */}
                       <div className="relative w-28 sm:w-36 aspect-video rounded-xl overflow-hidden bg-zinc-950 shrink-0">
@@ -311,10 +301,19 @@ export default function SeasonsEpisodesModal({
             /* Series Graph View */
             <div className="w-full">
               {isLoadingRatings ? (
-                <div className="p-12 text-center text-zinc-400 animate-pulse">
-                  <p className="font-semibold text-sm">
-                    Loading complete series episode ratings...
-                  </p>
+                <div className="space-y-4 py-2 animate-pulse">
+                  <div className="h-4 w-72 rounded bg-zinc-800/70" />
+                  <div className="h-11 w-full rounded-xl bg-zinc-900/80" />
+                  <div className="space-y-2 pt-1">
+                    {[0, 1, 2].map((rowIdx) => (
+                      <div key={rowIdx} className="flex items-center gap-2">
+                        <div className="w-10 h-11 rounded-lg bg-zinc-800/40 shrink-0" />
+                        {[0, 1, 2, 3, 4, 5, 6].map((colIdx) => (
+                          <div key={colIdx} className="w-14 h-11 rounded-lg bg-zinc-800/60 shrink-0" />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : ratingsData ? (
                 <SeriesRatingsGraph

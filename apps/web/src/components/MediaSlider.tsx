@@ -114,7 +114,7 @@ export default function MediaSlider({
           <div
             ref={scrollContainerRef}
             onScroll={checkScroll}
-            className="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar scroll-smooth px-4 sm:px-6 lg:px-8 py-3"
+            className="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar scroll-smooth px-4 sm:px-6 lg:px-8 py-5 -my-2"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             {isLoading
