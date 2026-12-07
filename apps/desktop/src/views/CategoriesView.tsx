@@ -104,7 +104,7 @@ export default function CategoriesView({
             const visual = getCategoryVisual(cat.name);
             return (
               <div key={cat.id} onClick={() => handleSelectCategory(cat.name)}
-                className={`group relative overflow-hidden rounded-xl bg-gradient-to-r ${visual.gradient} p-4 h-[84px] sm:h-[96px] md:h-[105px] flex items-center justify-center text-center shadow-lg transition-all duration-300 hover:scale-[1.04] hover:shadow-2xl hover:brightness-110 active:scale-95 border border-white/10 cursor-pointer`}>
+                className={`group relative overflow-hidden rounded-xl bg-gradient-to-r ${visual.gradient} p-4 h-[84px] sm:h-[96px] md:h-[105px] flex items-center justify-center text-center shadow-lg transition-all duration-300 hover:scale-[1.04] hover:shadow-2xl hover:brightness-110 active:scale-95 cursor-pointer`}>
                 {/* Wavy texture overlay */}
                 <svg viewBox="0 0 300 150" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none opacity-30 group-hover:opacity-40 transition-opacity duration-300">
                   <path d="M0,55 Q75,15 150,65 T300,45 L300,150 L0,150 Z" fill="rgba(255,255,255,0.18)" />

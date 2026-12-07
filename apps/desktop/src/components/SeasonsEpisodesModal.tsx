@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { FormattedSeason, FormattedEpisode, SeriesRatingsGraphData } from "../types";
 import { fetchTvSeasonEpisodes, fetchTvSeriesRatings } from "../lib/api";
 import SeriesRatingsGraph from "./SeriesRatingsGraph";
@@ -30,6 +30,27 @@ export default function SeasonsEpisodesModal({
   const [isLoadingEpisodes, setIsLoadingEpisodes] = useState<boolean>(false);
   const [ratingsData, setRatingsData] = useState<SeriesRatingsGraphData | null>(null);
   const [isLoadingRatings, setIsLoadingRatings] = useState<boolean>(false);
+  const seasonsScrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollSeasonsLeft, setCanScrollSeasonsLeft] = useState(false);
+  const [canScrollSeasonsRight, setCanScrollSeasonsRight] = useState(false);
+
+  const checkSeasonsScroll = useCallback(() => {
+    const el = seasonsScrollRef.current;
+    if (!el) return;
+    setCanScrollSeasonsLeft(el.scrollLeft > 4);
+    setCanScrollSeasonsRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 4);
+  }, []);
+
+  const scrollSeasons = (direction: "left" | "right") => {
+    const el = seasonsScrollRef.current;
+    if (!el) return;
+    const scrollAmount = Math.max(el.clientWidth * 0.65, 200);
+    el.scrollBy({
+      left: direction === "left" ? -scrollAmount : scrollAmount,
+      behavior: "smooth",
+    });
+    setTimeout(checkSeasonsScroll, 350);
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -58,9 +79,25 @@ export default function SeasonsEpisodesModal({
     return () => { isMounted = false; };
   }, [isOpen, showId, ratingsData]);
 
-  if (!isOpen) return null;
-
   const validSeasons = seasons.filter((s) => s.seasonNumber > 0);
+
+  useEffect(() => {
+    if (!isOpen || activeTab !== "episodes") return;
+    checkSeasonsScroll();
+    const el = seasonsScrollRef.current;
+    window.addEventListener("resize", checkSeasonsScroll);
+    let observer: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(checkSeasonsScroll);
+      observer.observe(el);
+    }
+    return () => {
+      window.removeEventListener("resize", checkSeasonsScroll);
+      observer?.disconnect();
+    };
+  }, [isOpen, activeTab, validSeasons.length, checkSeasonsScroll]);
+
+  if (!isOpen) return null;
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8 animate-in fade-in duration-200">
@@ -102,24 +139,55 @@ export default function SeasonsEpisodesModal({
             <div className="flex flex-col gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-black/40 border border-white/10 rounded-2xl p-3">
                 {validSeasons.length > 1 ? (
-                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                    {validSeasons.map((season) => {
-                      const isSelected = season.seasonNumber === selectedSeason;
-                      return (
-                        <button
-                          key={season.seasonNumber}
-                          type="button"
-                          onClick={() => setSelectedSeason(season.seasonNumber)}
-                          className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                            isSelected
-                              ? "bg-white text-black shadow-lg shadow-white/10 scale-105"
-                              : "bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white"
-                          }`}
-                        >
-                          Season {season.seasonNumber}
-                        </button>
-                      );
-                    })}
+                  <div className="flex-1 min-w-0 flex items-center">
+                    {canScrollSeasonsLeft && (
+                      <button
+                        type="button"
+                        onClick={() => scrollSeasons("left")}
+                        aria-label="Scroll seasons left"
+                        className="shrink-0 mr-2 w-7 h-7 rounded-full bg-[#18191c]/95 border border-white/15 text-white flex items-center justify-center shadow-lg hover:bg-[#282a30] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
+                        </svg>
+                      </button>
+                    )}
+                    <div
+                      ref={seasonsScrollRef}
+                      onScroll={checkSeasonsScroll}
+                      className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth py-0.5"
+                      style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+                    >
+                      {validSeasons.map((season) => {
+                        const isSelected = season.seasonNumber === selectedSeason;
+                        return (
+                          <button
+                            key={season.seasonNumber}
+                            type="button"
+                            onClick={() => setSelectedSeason(season.seasonNumber)}
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                              isSelected
+                                ? "bg-white text-black shadow-lg shadow-white/10"
+                                : "bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white"
+                            }`}
+                          >
+                            Season {season.seasonNumber}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {canScrollSeasonsRight && (
+                      <button
+                        type="button"
+                        onClick={() => scrollSeasons("right")}
+                        aria-label="Scroll seasons right"
+                        className="shrink-0 ml-2 w-7 h-7 rounded-full bg-[#18191c]/95 border border-white/15 text-white flex items-center justify-center shadow-lg hover:bg-[#282a30] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
+                        </svg>
+                      </button>
+                    )}
                   </div>
                 ) : <div />}
 
@@ -155,7 +223,7 @@ export default function SeasonsEpisodesModal({
               {isLoadingEpisodes ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="flex items-center gap-4 p-3 rounded-2xl bg-zinc-900/40 border border-white/5 animate-pulse">
+                    <div key={i} className="flex items-center gap-4 p-3 rounded-2xl bg-zinc-900/40 animate-pulse">
                       <div className="w-28 sm:w-36 aspect-video rounded-xl bg-zinc-800/60 shrink-0" />
                       <div className="flex-1 space-y-2">
                         <div className="h-4 w-3/4 rounded bg-zinc-700/60" />
@@ -168,7 +236,7 @@ export default function SeasonsEpisodesModal({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {episodes.map((ep) => (
                     <div key={ep.id} onClick={() => { onSelectEpisode(selectedSeason, ep.episodeNumber); onClose(); }}
-                      className="group flex items-start gap-4 p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800/70 border border-white/5 hover:border-white/20 transition-all duration-200 cursor-pointer shadow-md">
+                      className="group flex items-start gap-4 p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800/70 transition-all duration-200 cursor-pointer shadow-md">
                       <div className="relative w-28 sm:w-36 aspect-video rounded-xl overflow-hidden bg-zinc-950 shrink-0">
                         {ep.still ? (
                           <img src={ep.still} alt={ep.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
@@ -203,8 +271,19 @@ export default function SeasonsEpisodesModal({
           ) : (
             <div className="w-full">
               {isLoadingRatings ? (
-                <div className="p-12 text-center text-zinc-400 animate-pulse">
-                  <p className="font-semibold text-sm">Loading complete series episode ratings...</p>
+                <div className="space-y-4 py-2 animate-pulse">
+                  <div className="h-4 w-72 rounded bg-zinc-800/70" />
+                  <div className="h-11 w-full rounded-xl bg-zinc-900/80" />
+                  <div className="space-y-2 pt-1">
+                    {[0, 1, 2].map((rowIdx) => (
+                      <div key={rowIdx} className="flex items-center gap-2">
+                        <div className="w-10 h-11 rounded-lg bg-zinc-800/40 shrink-0" />
+                        {[0, 1, 2, 3, 4, 5, 6].map((colIdx) => (
+                          <div key={colIdx} className="w-14 h-11 rounded-lg bg-zinc-800/60 shrink-0" />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : ratingsData ? (
                 <SeriesRatingsGraph data={ratingsData} onSelectEpisode={(season, episode) => { onClose(); onSelectEpisode(season, episode); }} />
