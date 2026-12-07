@@ -119,7 +119,7 @@ export function MediaCard({
         onClick={handleCardClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="group relative flex-shrink-0 w-[155px] sm:w-[185px] md:w-[200px] h-[235px] sm:h-[275px] md:h-[300px] rounded-xl overflow-hidden cursor-pointer select-none bg-zinc-900 border border-white/5 transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:shadow-black/70"
+        className="group relative flex-shrink-0 w-[155px] sm:w-[185px] md:w-[200px] h-[235px] sm:h-[275px] md:h-[300px] rounded-xl overflow-hidden cursor-pointer select-none bg-zinc-900 transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:shadow-black/70"
       >
         {/* Poster Image */}
         <div className="absolute inset-0">
@@ -230,9 +230,9 @@ export function MediaCard({
       onClick={handleCardClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`relative flex-shrink-0 h-[235px] sm:h-[275px] md:h-[300px] rounded-xl overflow-hidden cursor-pointer select-none transition-[width] duration-500 ease-out bg-zinc-900 ${
+      className={`relative flex-shrink-0 h-[235px] sm:h-[275px] md:h-[300px] rounded-xl overflow-hidden cursor-pointer select-none transition-[width,box-shadow] duration-500 ease-out bg-zinc-900 ${
         isHovered
-          ? "w-[415px] sm:w-[490px] md:w-[533px] z-20 shadow-2xl shadow-black/80"
+          ? "w-[415px] sm:w-[490px] md:w-[533px] z-20 shadow-[0_6px_16px_-4px_rgba(0,0,0,0.5)]"
           : "w-[155px] sm:w-[185px] md:w-[200px] z-10"
       }`}
     >
