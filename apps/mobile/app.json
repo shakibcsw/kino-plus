@@ -51,7 +51,7 @@
       [
         "@react-native-google-signin/google-signin",
         {
-          "iosUrlScheme": "com.googleusercontent.apps.37729706552-db8995ff7jbotp2vojbprgfvlic51ka0"
+          "iosUrlScheme": "com.googleusercontent.apps.425815966389-mv3ftmp643h6qk61mit8gfnapkdn866m"
         }
       ],
       "expo-video",
@@ -62,6 +62,17 @@
           "microphonePermission": "Allow Kino+ to access your microphone.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow Kino+ to access your microphone for voice search.",
+          "speechRecognitionPermission": "Allow Kino+ to use speech recognition for voice search.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as"
+          ]
         }
       ]
     ],

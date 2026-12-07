@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
+import { ApiErrorState } from '@/components/api-error-state';
 import { BottomTabInset, BrandColors, MaxContentWidth } from '@/constants/theme';
 import { getCategoryMedia, TrendingMovie } from '@/services/movies';
 
@@ -126,20 +127,16 @@ export default function CategoryDetailScreen() {
 
       {/* Content */}
       {apiError ? (
-        <View className="flex-1 items-center justify-center gap-3 py-16">
-          <Ionicons name="cloud-offline-outline" size={44} color="#f2545b" />
-          <Text className="text-[20px] font-extrabold text-white mt-2">Couldn't load movies</Text>
-          <Text className="text-[13px] text-[#9aa0ad]">{apiError}</Text>
-          <Pressable
-            onPress={() => {
-              setIsLoading(true);
-              loadCategoryMovies();
-            }}
-            className="mt-2 self-center rounded-full bg-[#f2545b] px-5 py-2.5 active:opacity-80"
-          >
-            <Text className="text-white font-bold">Retry</Text>
-          </Pressable>
-        </View>
+        <ApiErrorState
+          title="Couldn't load movies"
+          message={apiError}
+          buttonLabel="Retry"
+          bottomPadding={insets.bottom + 24}
+          onRetry={() => {
+            setIsLoading(true);
+            loadCategoryMovies();
+          }}
+        />
       ) : isLoading ? (
         <View className="flex-1 items-center justify-center gap-3 py-16">
           <ActivityIndicator size="large" color="#f2545b" />

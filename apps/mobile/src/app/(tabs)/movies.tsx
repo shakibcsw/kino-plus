@@ -1,3 +1,4 @@
+import { ApiErrorState } from "@/components/api-error-state";
 import { BottomTabInset, MaxContentWidth } from "@/constants/theme";
 import { useScrollTabBar } from "@/hooks/use-scroll-tab-bar";
 import {
@@ -280,16 +281,29 @@ export default function MoviesScreen() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
   const dataLoadedRef = useRef(false);
 
   const loadData = useCallback(async () => {
+    setApiError(null);
     try {
       // Phase 1: Above-the-fold rails (instant visual feedback)
-      const [rec, act, tr] = await Promise.allSettled([
+      const primaryResults = await Promise.allSettled([
         getRecommendedMovies(),
         getActionMovies(),
         getTrendingTrailers(),
       ]);
+      const [rec, act, tr] = primaryResults;
+
+      const fulfilledPrimary = primaryResults.filter(
+        (r) => r.status === "fulfilled"
+      ).length;
+      if (fulfilledPrimary === 0) {
+        setApiError(
+          "Unable to load movies from the streaming server. Please verify your backend connection."
+        );
+        return;
+      }
 
       if (rec.status === "fulfilled" && rec.value) setRecommended(rec.value);
       if (act.status === "fulfilled" && act.value) setActionMovies(act.value);
@@ -322,7 +336,9 @@ export default function MoviesScreen() {
       if (adv.status === "fulfilled" && adv.value) setAdventureMovies(adv.value);
       if (rom.status === "fulfilled" && rom.value) setRomanceMovies(rom.value);
     } catch {
-      // Fail silently to keep UX smooth
+      setApiError(
+        "Unable to load movies from the streaming server. Please verify your backend connection."
+      );
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -385,10 +401,12 @@ export default function MoviesScreen() {
       {/* Scrollable Content */}
       <ScrollView
         className="flex-1"
-        contentContainerClassName="mx-auto w-full gap-7 pt-3"
+        contentContainerClassName="w-full gap-7 pt-3"
         contentContainerStyle={{
           paddingBottom: bottomPad,
           maxWidth: MaxContentWidth,
+          alignSelf: "center",
+          ...(apiError ? { flexGrow: 1 } : {}),
         }}
         showsVerticalScrollIndicator={false}
         overScrollMode="never"
@@ -409,7 +427,18 @@ export default function MoviesScreen() {
       >
 
         {/* 12 Rails matching Web & Desktop Order */}
-        {isLoading && recommended.length === 0 ? (
+        {apiError ? (
+          <ApiErrorState
+            title="Couldn't load movies"
+            message={apiError}
+            buttonLabel="Retry Connection"
+            onRetry={() => {
+              setIsLoading(true);
+              setApiError(null);
+              loadData();
+            }}
+          />
+        ) : isLoading && recommended.length === 0 ? (
           <View style={{ gap: 24, paddingVertical: 12 }}>
             {[150, 190, 140, 170].map((titleWidth, rowIdx) => (
               <View key={`skel-row-${rowIdx}`} style={{ paddingHorizontal: 16 }}>

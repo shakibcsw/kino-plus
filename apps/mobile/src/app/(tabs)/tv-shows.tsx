@@ -1,3 +1,4 @@
+import { ApiErrorState } from "@/components/api-error-state";
 import { BottomTabInset, MaxContentWidth } from "@/constants/theme";
 import { useScrollTabBar } from "@/hooks/use-scroll-tab-bar";
 import {
@@ -173,16 +174,29 @@ export default function TvShowsScreen() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
   const dataLoadedRef = useRef(false);
 
   const loadData = useCallback(async () => {
+    setApiError(null);
     try {
       // Phase 1: Above-the-fold rails (instant visual feedback)
-      const [binge, drama, reality] = await Promise.allSettled([
+      const primaryResults = await Promise.allSettled([
         getBingeWorthyShows(),
         getTvByCategory("drama"),
         getRealityShows(),
       ]);
+      const [binge, drama, reality] = primaryResults;
+
+      const fulfilledPrimary = primaryResults.filter(
+        (r) => r.status === "fulfilled"
+      ).length;
+      if (fulfilledPrimary === 0) {
+        setApiError(
+          "Unable to load TV shows from the streaming server. Please verify your backend connection."
+        );
+        return;
+      }
 
       if (binge.status === "fulfilled" && binge.value) setBingeShows(binge.value);
       if (drama.status === "fulfilled" && drama.value) setDramaShows(drama.value);
@@ -209,7 +223,9 @@ export default function TvShowsScreen() {
       if (fam.status === "fulfilled" && fam.value) setFamilyShows(fam.value);
       if (doc.status === "fulfilled" && doc.value) setDocShows(doc.value);
     } catch {
-      // Fail silently to keep UX smooth
+      setApiError(
+        "Unable to load TV shows from the streaming server. Please verify your backend connection."
+      );
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -272,10 +288,12 @@ export default function TvShowsScreen() {
       {/* Scrollable Content */}
       <ScrollView
         className="flex-1"
-        contentContainerClassName="mx-auto w-full gap-7 pt-3"
+        contentContainerClassName="w-full gap-7 pt-3"
         contentContainerStyle={{
           paddingBottom: bottomPad,
           maxWidth: MaxContentWidth,
+          alignSelf: "center",
+          ...(apiError ? { flexGrow: 1 } : {}),
         }}
         showsVerticalScrollIndicator={false}
         overScrollMode="never"
@@ -295,7 +313,18 @@ export default function TvShowsScreen() {
         }
       >
         {/* 9 Rails matching Web & Desktop Order */}
-        {isLoading && bingeShows.length === 0 ? (
+        {apiError ? (
+          <ApiErrorState
+            title="Couldn't load TV shows"
+            message={apiError}
+            buttonLabel="Retry Connection"
+            onRetry={() => {
+              setIsLoading(true);
+              setApiError(null);
+              loadData();
+            }}
+          />
+        ) : isLoading && bingeShows.length === 0 ? (
           <View style={{ gap: 24, paddingVertical: 12 }}>
             {[150, 180, 140, 165].map((titleWidth, rowIdx) => (
               <View key={`skel-row-${rowIdx}`} style={{ paddingHorizontal: 16 }}>

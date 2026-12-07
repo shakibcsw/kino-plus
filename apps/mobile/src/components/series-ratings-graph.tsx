@@ -45,16 +45,19 @@ interface SeriesRatingsGraphProps {
 
 export function SeriesRatingsGraph({ data, onSelectEpisode }: SeriesRatingsGraphProps) {
   const [selectedEp, setSelectedEp] = useState<SelectedEpisode | null>(() => {
-    if (data?.seasons?.[0]?.episodes?.[0]) {
-      const first = data.seasons[0].episodes[0];
-      return {
-        season: data.seasons[0].seasonNumber,
-        episode: first.episodeNumber,
-        name: first.name,
-        rating: first.rating,
-        voteCount: first.voteCount,
-        airDate: first.airDate,
-      };
+    for (const season of data?.seasons ?? []) {
+      const rated = season.episodes?.find((e) => e.rating > 0);
+      const target = rated || season.episodes?.[0];
+      if (target) {
+        return {
+          season: season.seasonNumber,
+          episode: target.episodeNumber,
+          name: target.name,
+          rating: target.rating,
+          voteCount: target.voteCount,
+          airDate: target.airDate,
+        };
+      }
     }
     return null;
   });
@@ -87,19 +90,21 @@ export function SeriesRatingsGraph({ data, onSelectEpisode }: SeriesRatingsGraph
         <View style={styles.scrollButtonsRow}>
           <Pressable
             onPress={() => scrollRef.current?.scrollTo({ x: 0, animated: true })}
-            style={({ pressed }) => [styles.scrollBtn, pressed && styles.pressed]}
             hitSlop={8}
             accessibilityLabel="Scroll to start"
           >
-            <Ionicons name="chevron-back" size={16} color="#ffffff" />
+            <View style={styles.scrollBtn}>
+              <Ionicons name="chevron-back" size={16} color="#ffffff" />
+            </View>
           </Pressable>
           <Pressable
             onPress={() => scrollRef.current?.scrollToEnd({ animated: true })}
-            style={({ pressed }) => [styles.scrollBtn, pressed && styles.pressed]}
             hitSlop={8}
             accessibilityLabel="Scroll to end"
           >
-            <Ionicons name="chevron-forward" size={16} color="#ffffff" />
+            <View style={styles.scrollBtn}>
+              <Ionicons name="chevron-forward" size={16} color="#ffffff" />
+            </View>
           </Pressable>
         </View>
       </View>
@@ -164,11 +169,12 @@ export function SeriesRatingsGraph({ data, onSelectEpisode }: SeriesRatingsGraph
             {onSelectEpisode && (
               <Pressable
                 onPress={() => onSelectEpisode(selectedEp.season, selectedEp.episode)}
-                style={({ pressed }) => [styles.playBtn, pressed && styles.pressed]}
                 hitSlop={6}
               >
-                <Ionicons name="play" size={14} color="#ffffff" />
-                <Text style={styles.playBtnText}>Play</Text>
+                <View style={styles.playBtn}>
+                  <Ionicons name="play" size={14} color="#ffffff" />
+                  <Text style={styles.playBtnText}>Play</Text>
+                </View>
               </Pressable>
             )}
           </View>
@@ -219,7 +225,14 @@ export function SeriesRatingsGraph({ data, onSelectEpisode }: SeriesRatingsGraph
 
                   if (!ep || ep.rating <= 0) {
                     return (
-                      <View key={`empty-${season.seasonNumber}-${epNum}`} style={styles.emptyCell} />
+                      <View
+                        key={`empty-${season.seasonNumber}-${epNum}`}
+                        style={styles.emptyCell}
+                      >
+                        {ep ? (
+                          <Text style={styles.emptyCellText}>—</Text>
+                        ) : null}
+                      </View>
                     );
                   }
 
@@ -241,16 +254,27 @@ export function SeriesRatingsGraph({ data, onSelectEpisode }: SeriesRatingsGraph
                           airDate: ep.airDate,
                         });
                       }}
-                      style={({ pressed }) => [
-                        styles.cell,
-                        { backgroundColor: colorInfo.bg },
-                        isSelected && styles.cellSelected,
-                        pressed && styles.pressed,
-                      ]}
                     >
-                      <Text style={[styles.cellText, { color: colorInfo.text }]}>
-                        {ep.rating.toFixed(1)}
-                      </Text>
+                      <View
+                        style={[
+                          styles.cell,
+                          { backgroundColor: colorInfo.bg },
+                          isSelected && styles.cellSelected,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.cellText,
+                            {
+                              color: colorInfo.text,
+                              includeFontPadding: false,
+                              textAlignVertical: 'center',
+                            },
+                          ]}
+                        >
+                          {ep.rating.toFixed(1)}
+                        </Text>
+                      </View>
                     </Pressable>
                   );
                 })}
@@ -343,8 +367,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
   },
   legendDot: {
     width: 7,
@@ -368,8 +390,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     marginBottom: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
     minHeight: 52,
     justifyContent: 'center',
   },
@@ -511,7 +531,14 @@ const styles = StyleSheet.create({
     width: 48,
     height: 38,
     borderRadius: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyCellText: {
+    color: '#4b5563',
+    fontSize: 12,
+    fontWeight: '700',
   },
   avgCell: {
     width: 44,

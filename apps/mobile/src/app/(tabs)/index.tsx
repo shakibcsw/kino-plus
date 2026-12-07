@@ -1,3 +1,4 @@
+import { ApiErrorState } from "@/components/api-error-state";
 import { KinoLogo } from "@/components/kino-logo";
 import { BottomTabInset, MaxContentWidth } from "@/constants/theme";
 import { useAuth } from "@/context/auth-context";
@@ -548,10 +549,12 @@ export default function HomeScreen() {
           ======================================================== */}
       <ScrollView
         className="flex-1"
-        contentContainerClassName="mx-auto w-full gap-7 pt-3"
+        contentContainerClassName="w-full gap-7 pt-3"
         contentContainerStyle={{
           paddingBottom: bottomPad,
           maxWidth: MaxContentWidth,
+          alignSelf: "center",
+          ...(apiError ? { flexGrow: 1 } : {}),
         }}
         showsVerticalScrollIndicator={false}
         overScrollMode="never"
@@ -573,66 +576,24 @@ export default function HomeScreen() {
         }
       >
         <View
-          className="mx-auto w-full gap-7"
-          style={{ maxWidth: MaxContentWidth }}
+          className="w-full gap-7"
+          style={{
+            maxWidth: MaxContentWidth,
+            alignSelf: "center",
+            ...(apiError ? { flex: 1 } : {}),
+          }}
         >
           {apiError ? (
-            <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 80, paddingHorizontal: 24 }}>
-              <View
-                style={{
-                  width: 80,
-                  height: 80,
-                  borderRadius: 40,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: "rgba(242, 84, 91, 0.12)",
-                  borderWidth: 1,
-                  borderColor: "rgba(242, 84, 91, 0.3)",
-                  marginBottom: 16,
-                }}
-              >
-                <Ionicons
-                  name="cloud-offline-outline"
-                  size={42}
-                  color="#f2545b"
-                />
-              </View>
-              <Text style={{ fontSize: 20, fontWeight: "800", color: "#ffffff", letterSpacing: -0.4, textAlign: "center", marginBottom: 8 }}>
-                Internal Server Error
-              </Text>
-              <Text style={{ fontSize: 14, color: "#8a91a0", textAlign: "center", maxWidth: 300, lineHeight: 20, marginBottom: 20 }}>
-                Unable to load movies and TV shows from the streaming server.
-                Please verify your backend connection.
-              </Text>
-              <Pressable
-                style={({ pressed }) => ({
-                  backgroundColor: "#f2545b",
-                  paddingHorizontal: 24,
-                  paddingVertical: 12,
-                  borderRadius: 24,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 8,
-                  opacity: pressed ? 0.8 : 1,
-                  transform: [{ scale: pressed ? 0.98 : 1 }],
-                  elevation: 6,
-                  shadowColor: "#f2545b",
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.35,
-                  shadowRadius: 8,
-                })}
-                onPress={() => {
-                  setIsInitialLoading(true);
-                  setApiError(null);
-                  loadDashboardMedia(authToken);
-                }}
-              >
-                <Ionicons name="refresh" size={17} color="#ffffff" />
-                <Text style={{ fontSize: 14, fontWeight: "700", color: "#ffffff" }}>
-                  Retry Connection
-                </Text>
-              </Pressable>
-            </View>
+            <ApiErrorState
+              title="Internal Server Error"
+              message="Unable to load movies and TV shows from the streaming server. Please verify your backend connection."
+              buttonLabel="Retry Connection"
+              onRetry={() => {
+                setIsInitialLoading(true);
+                setApiError(null);
+                loadDashboardMedia(authToken);
+              }}
+            />
           ) : isInitialLoading ? (
             <View style={{ gap: 24, paddingVertical: 12 }}>
               {[140, 180, 150, 165].map((titleWidth, rowIdx) => (

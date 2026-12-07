@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -35,6 +35,7 @@ import {
 } from '@/services/movies';
 import { SeriesRatingsGraph } from '@/components/series-ratings-graph';
 import { WatchProviders } from '@/components/watch-providers';
+import { logger } from '@/utils/logger';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -95,9 +96,9 @@ function DetailsSkeleton({ insets }: { insets: any }) {
     <View className="flex-1 bg-[#0a0b0e]">
       <StatusBar barStyle="light-content" />
 
-      {/* Floating Header Controls */}
+      {/* Back Button */}
       <View
-        className="absolute left-0 right-0 z-30 flex-row items-center justify-between px-3"
+        className="absolute left-0 right-0 z-30 flex-row items-center px-3"
         style={{
           top: insets.top > 0 ? insets.top + 2 : 8,
           height: 52,
@@ -113,10 +114,6 @@ function DetailsSkeleton({ insets }: { insets: any }) {
         >
           <Ionicons name="chevron-back" size={28} color="#ffffff" />
         </Pressable>
-        <View className="flex-row items-center gap-2">
-          <SkeletonBlock style={{ width: 36, height: 36, borderRadius: 18 }} />
-          <SkeletonBlock style={{ width: 36, height: 36, borderRadius: 18 }} />
-        </View>
       </View>
 
       <ScrollView
@@ -124,104 +121,42 @@ function DetailsSkeleton({ insets }: { insets: any }) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
       >
-        {/* Hero Section Placeholder */}
-        <View className="h-[360px] relative overflow-hidden bg-[#14161c]">
+        {/* Hero Backdrop Placeholder */}
+        <View className="h-[340px] relative overflow-hidden bg-[#14161c]">
           <SkeletonBlock style={{ width: '100%', height: '100%', borderRadius: 0 }} />
           <LinearGradient
-            colors={['transparent', 'rgba(10,11,14,0.4)', 'rgba(10,11,14,0.85)', '#0a0b0e']}
-            locations={[0, 0.45, 0.8, 1]}
-            className="absolute bottom-0 left-0 right-0 h-56"
+            colors={['transparent', 'rgba(10,11,14,0.45)', '#0a0b0e']}
+            locations={[0, 0.55, 1]}
+            className="absolute bottom-0 left-0 right-0 h-44"
           />
         </View>
 
-        {/* Poster & Title Metadata */}
-        <View className="px-4 -mt-16 z-10 mb-4">
-          <View className="flex-row gap-3.5 items-end mb-3">
-            {/* Poster Card */}
+        {/* Poster + Title */}
+        <View className="px-4 -mt-16 z-10 mb-5">
+          <View className="flex-row gap-3.5 items-end">
             <SkeletonBlock style={{ width: 104, height: 154, borderRadius: 12 }} />
-
-            {/* Title & Metadata bars beside Poster */}
-            <View className="flex-1 justify-end pb-1">
-              <SkeletonBlock style={{ width: '85%', height: 22, borderRadius: 6, marginBottom: 8 }} />
-              <SkeletonBlock style={{ width: '55%', height: 14, borderRadius: 4, marginBottom: 12 }} />
-              <View className="flex-row items-center gap-2">
-                <SkeletonBlock style={{ width: 56, height: 20, borderRadius: 4 }} />
-                <SkeletonBlock style={{ width: 40, height: 20, borderRadius: 4 }} />
-                <SkeletonBlock style={{ width: 52, height: 20, borderRadius: 4 }} />
-              </View>
+            <View className="flex-1 justify-end pb-2">
+              <SkeletonBlock style={{ width: '80%', height: 22, borderRadius: 6, marginBottom: 10 }} />
+              <SkeletonBlock style={{ width: '50%', height: 14, borderRadius: 5 }} />
             </View>
           </View>
+        </View>
 
-          {/* Clean Rating Pill Placeholder */}
-          <View className="pt-1">
-            <SkeletonBlock style={{ width: 58, height: 24, borderRadius: 8 }} />
+        {/* Action Buttons */}
+        <View className="px-4 mb-5 gap-2.5">
+          <SkeletonBlock style={{ width: '100%', height: 48, borderRadius: 12 }} />
+          <View className="flex-row gap-3">
+            <SkeletonBlock style={{ flex: 1, height: 64, borderRadius: 16 }} />
+            <SkeletonBlock style={{ flex: 1, height: 64, borderRadius: 16 }} />
           </View>
         </View>
 
-        {/* Genre Pills */}
-        <View className="flex-row gap-2 px-4 mb-4">
-          <SkeletonBlock style={{ width: 72, height: 28, borderRadius: 14 }} />
-          <SkeletonBlock style={{ width: 84, height: 28, borderRadius: 14 }} />
-          <SkeletonBlock style={{ width: 68, height: 28, borderRadius: 14 }} />
-        </View>
-
-        {/* Primary Action Buttons */}
-        <View className="flex-row items-center gap-2.5 px-4 mb-4">
-          <SkeletonBlock style={{ flex: 1, height: 48, borderRadius: 12 }} />
-          <SkeletonBlock style={{ width: 96, height: 48, borderRadius: 12 }} />
-        </View>
-
-        {/* Quick Actions Row */}
-        <View className="flex-row justify-around px-3 py-3 mb-5 bg-[#14161c] mx-4 rounded-2xl">
-          <View className="items-center gap-1.5">
-            <SkeletonBlock style={{ width: 38, height: 38, borderRadius: 19 }} />
-            <SkeletonBlock style={{ width: 44, height: 10, borderRadius: 3 }} />
-          </View>
-          <View className="items-center gap-1.5">
-            <SkeletonBlock style={{ width: 38, height: 38, borderRadius: 19 }} />
-            <SkeletonBlock style={{ width: 48, height: 10, borderRadius: 3 }} />
-          </View>
-          <View className="items-center gap-1.5">
-            <SkeletonBlock style={{ width: 38, height: 38, borderRadius: 19 }} />
-            <SkeletonBlock style={{ width: 36, height: 10, borderRadius: 3 }} />
-          </View>
-        </View>
-
-        {/* About Card */}
-        <View className="mx-4 mb-5 rounded-2xl bg-[#14161c] p-4">
-          <SkeletonBlock style={{ width: 130, height: 18, borderRadius: 4, marginBottom: 12 }} />
+        {/* Overview Card */}
+        <View className="mx-4 rounded-2xl bg-[#14161c] p-4">
+          <SkeletonBlock style={{ width: '40%', height: 16, borderRadius: 5, marginBottom: 14 }} />
           <SkeletonBlock style={{ width: '100%', height: 12, borderRadius: 4, marginBottom: 8 }} />
-          <SkeletonBlock style={{ width: '92%', height: 12, borderRadius: 4, marginBottom: 8 }} />
-          <SkeletonBlock style={{ width: '60%', height: 12, borderRadius: 4, marginBottom: 14 }} />
-          <View className="h-[1px] bg-white/10 my-2.5" />
-          <View className="gap-2.5 pt-1">
-            <View className="flex-row justify-between">
-              <SkeletonBlock style={{ width: 60, height: 12, borderRadius: 3 }} />
-              <SkeletonBlock style={{ width: 100, height: 12, borderRadius: 3 }} />
-            </View>
-            <View className="flex-row justify-between">
-              <SkeletonBlock style={{ width: 80, height: 12, borderRadius: 3 }} />
-              <SkeletonBlock style={{ width: 75, height: 12, borderRadius: 3 }} />
-            </View>
-            <View className="flex-row justify-between">
-              <SkeletonBlock style={{ width: 50, height: 12, borderRadius: 3 }} />
-              <SkeletonBlock style={{ width: 120, height: 12, borderRadius: 3 }} />
-            </View>
-          </View>
-        </View>
-
-        {/* Cast Row */}
-        <View className="px-4 mb-6">
-          <SkeletonBlock style={{ width: 100, height: 18, borderRadius: 4, marginBottom: 12 }} />
-          <View className="flex-row gap-3.5">
-            {[0, 1, 2, 3].map((idx) => (
-              <View key={idx} className="items-center w-[74px]">
-                <SkeletonBlock style={{ width: 64, height: 64, borderRadius: 32, marginBottom: 6 }} />
-                <SkeletonBlock style={{ width: 54, height: 10, borderRadius: 3, marginBottom: 4 }} />
-                <SkeletonBlock style={{ width: 40, height: 8, borderRadius: 3 }} />
-              </View>
-            ))}
-          </View>
+          <SkeletonBlock style={{ width: '90%', height: 12, borderRadius: 4, marginBottom: 8 }} />
+          <SkeletonBlock style={{ width: '65%', height: 12, borderRadius: 4 }} />
         </View>
       </ScrollView>
     </View>
@@ -239,8 +174,6 @@ export default function DetailsScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const [showOverviewFull, setShowOverviewFull] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollViewRef = useRef<any>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
 
@@ -257,14 +190,6 @@ export default function DetailsScreen() {
     outputRange: [0, 1],
     extrapolate: 'clamp',
   });
-
-  const showToast = (message: string) => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToastMessage(message);
-    toastTimerRef.current = setTimeout(() => {
-      setToastMessage(null);
-    }, 2200);
-  };
 
   // Seasons & Episodes browsing state for TV series
   const [selectedSeason, setSelectedSeason] = useState<number>(1);
@@ -316,30 +241,50 @@ export default function DetailsScreen() {
   const [tvActiveTab, setTvActiveTab] = useState<'episodes' | 'graph'>('episodes');
   const [ratingsGraphData, setRatingsGraphData] = useState<SeriesRatingsGraphData | null>(null);
   const [isGraphLoading, setIsGraphLoading] = useState<boolean>(false);
+  const [graphAttempted, setGraphAttempted] = useState<boolean>(false);
+  const graphRequestIdRef = useRef<string | null>(null);
 
-  // Load ratings graph data when user opens graph tab (or pre-fetches)
+  const loadSeriesGraph = useCallback(() => {
+    if (!id) return;
+    const requestKey = String(id);
+    graphRequestIdRef.current = requestKey;
+    setIsGraphLoading(true);
+    setGraphAttempted(true);
+
+    getTvSeriesRatings(id)
+      .then((data) => {
+        if (graphRequestIdRef.current === requestKey && data) {
+          setRatingsGraphData(data);
+        }
+      })
+      .catch((err) => {
+        console.warn('[DetailsScreen] error loading ratings graph:', err);
+      })
+      .finally(() => {
+        if (graphRequestIdRef.current === requestKey) {
+          setIsGraphLoading(false);
+        }
+      });
+  }, [id]);
+
+  // Reset graph state when navigating to a different show or unmounting
+  useEffect(() => {
+    setRatingsGraphData(null);
+    setGraphAttempted(false);
+    setIsGraphLoading(false);
+    return () => {
+      graphRequestIdRef.current = null;
+    };
+  }, [id]);
+
+  // Load ratings graph data when user opens graph tab
   useEffect(() => {
     const rawType = media?.mediaType || type;
     if (!id || rawType !== 'tv') return;
-    if (tvActiveTab === 'graph' && !ratingsGraphData && !isGraphLoading) {
-      let isMounted = true;
-      setIsGraphLoading(true);
-      getTvSeriesRatings(id)
-        .then((data) => {
-          if (isMounted && data) setRatingsGraphData(data);
-        })
-        .catch((err) => {
-          console.warn('[DetailsScreen] error loading ratings graph:', err);
-        })
-        .finally(() => {
-          if (isMounted) setIsGraphLoading(false);
-        });
-
-      return () => {
-        isMounted = false;
-      };
+    if (tvActiveTab === 'graph' && !ratingsGraphData && !graphAttempted) {
+      loadSeriesGraph();
     }
-  }, [id, media?.mediaType, type, tvActiveTab, ratingsGraphData, isGraphLoading]);
+  }, [id, media?.mediaType, type, tvActiveTab, ratingsGraphData, graphAttempted, loadSeriesGraph]);
 
   // Load media details
   useEffect(() => {
@@ -369,7 +314,6 @@ export default function DetailsScreen() {
 
     return () => {
       isMounted = false;
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, [id, type]);
 
@@ -395,7 +339,7 @@ export default function DetailsScreen() {
       category: genresStr,
       genres: Array.isArray(media.genres) ? media.genres.map((g) => (typeof g === 'string' ? g : g.name)) : undefined,
     });
-    showToast(added ? 'Added to Watchlist' : 'Removed from Watchlist');
+    logger.d('Watchlist', `${added ? 'Added to' : 'Removed from'} Watchlist: ${media.title} (${mediaType}:${media.id})`);
   };
 
   const handleShare = async () => {
@@ -415,7 +359,7 @@ export default function DetailsScreen() {
   const handlePlayTrailer = async (trailerKey?: string) => {
     const key = trailerKey || trailersList[0]?.key;
     if (!key) {
-      showToast('No trailer available');
+      logger.d('Trailer', `No trailer available for ${media?.title || id}`);
       return;
     }
     const ytUrl = `https://www.youtube.com/watch?v=${key}`;
@@ -784,45 +728,53 @@ export default function DetailsScreen() {
         </View>
 
         {/* ========================================================
-            4. SECONDARY QUICK ACTIONS BAR
+            4. SECONDARY QUICK ACTIONS (TWO SEPARATE HALF-HALF BUTTONS)
             ======================================================== */}
-        <View className="flex-row justify-around px-3 py-3 mb-4 bg-[#14161c] mx-4 rounded-2xl">
+        <View className="flex-row items-center gap-3 px-4 mb-4">
           {/* 1. Watchlist */}
           <Pressable
             onPress={handleToggleWatchlist}
-            className="items-center gap-1"
-            style={({ pressed }) => pressed && s.dim}
+            accessibilityRole="button"
+            accessibilityLabel={inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
+            className="flex-1 bg-[#14161c] rounded-2xl py-3 px-3 items-center justify-center active:opacity-75"
           >
-            <View
-              className={`w-9.5 h-9.5 rounded-full items-center justify-center ${
-                inWatchlist ? 'bg-[#f2545b]' : 'bg-white/8'
-              }`}
-            >
-              <Ionicons
-                name={inWatchlist ? 'checkmark' : 'add'}
-                size={18}
-                color="#fff"
-              />
+            <View className="items-center gap-1">
+              <View
+                className={`w-9.5 h-9.5 rounded-full items-center justify-center ${
+                  inWatchlist ? 'bg-[#f2545b]' : 'bg-white/8'
+                }`}
+              >
+                <Ionicons
+                  name={inWatchlist ? 'checkmark' : 'add'}
+                  size={18}
+                  color="#fff"
+                />
+              </View>
+              <Text
+                className={`text-[10.5px] font-semibold ${
+                  inWatchlist ? 'text-[#f2545b]' : 'text-[#8c93a4]'
+                }`}
+              >
+                {inWatchlist ? 'Saved' : 'Watchlist'}
+              </Text>
             </View>
-            <Text
-              className={`text-[10.5px] font-semibold ${
-                inWatchlist ? 'text-[#f2545b]' : 'text-[#8c93a4]'
-              }`}
-            >
-              {inWatchlist ? 'Saved' : 'Watchlist'}
-            </Text>
           </Pressable>
 
           {/* 2. Share */}
           <Pressable
             onPress={handleShare}
-            className="items-center gap-1"
-            style={({ pressed }) => pressed && s.dim}
+            accessibilityRole="button"
+            accessibilityLabel="Share"
+            className="flex-1 bg-[#14161c] rounded-2xl py-3 px-3 items-center justify-center active:opacity-75"
           >
-            <View className="w-9.5 h-9.5 rounded-full bg-white/8 items-center justify-center">
-              <Ionicons name="share-social-outline" size={18} color="#fff" />
+            <View className="items-center gap-1">
+              <View className="w-9.5 h-9.5 rounded-full bg-white/8 items-center justify-center">
+                <Ionicons name="share-social-outline" size={18} color="#fff" />
+              </View>
+              <Text className="text-[10.5px] font-semibold text-[#8c93a4]">
+                Share
+              </Text>
             </View>
-            <Text className="text-[#8c93a4] text-[10.5px] font-semibold">Share</Text>
           </Pressable>
         </View>
 
@@ -938,30 +890,27 @@ export default function DetailsScreen() {
                   >
                     {[1, 2, 3].map((idx) => (
                       <View key={idx} style={{ width: 220 }}>
-                        <View
+                        <SkeletonBlock
                           style={{
                             width: 220,
                             height: 124,
                             borderRadius: 12,
-                            backgroundColor: '#181a22',
                           }}
                         />
-                        <View
+                        <SkeletonBlock
                           style={{
-                            width: 140,
+                            width: 145,
                             height: 14,
                             borderRadius: 4,
-                            backgroundColor: '#1e212b',
                             marginTop: 8,
                           }}
                         />
-                        <View
+                        <SkeletonBlock
                           style={{
-                            width: 80,
+                            width: 90,
                             height: 10,
                             borderRadius: 3,
-                            backgroundColor: '#191b24',
-                            marginTop: 5,
+                            marginTop: 6,
                           }}
                         />
                       </View>
@@ -1064,11 +1013,24 @@ export default function DetailsScreen() {
             {tvActiveTab === 'graph' && (
               <View>
                 {isGraphLoading ? (
-                  <View className="py-12 items-center justify-center gap-2">
-                    <ActivityIndicator size="small" color="#f2545b" />
-                    <Text className="text-[#8c93a4] text-xs">
-                      Loading series ratings graph...
-                    </Text>
+                  <View className="px-4 py-2 gap-3">
+                    {/* Legend & summary skeleton */}
+                    <SkeletonBlock style={{ width: '55%', height: 14, borderRadius: 5 }} />
+                    <SkeletonBlock style={{ width: '100%', height: 52, borderRadius: 14 }} />
+                    {/* Matrix rows skeleton */}
+                    <View className="gap-2 pt-1">
+                      {[0, 1, 2].map((rowIdx) => (
+                        <View key={rowIdx} className="flex-row items-center gap-1.5">
+                          <SkeletonBlock style={{ width: 38, height: 38, borderRadius: 8 }} />
+                          {[0, 1, 2, 3, 4].map((colIdx) => (
+                            <SkeletonBlock
+                              key={colIdx}
+                              style={{ width: 48, height: 38, borderRadius: 8 }}
+                            />
+                          ))}
+                        </View>
+                      ))}
+                    </View>
                   </View>
                 ) : ratingsGraphData ? (
                   <SeriesRatingsGraph
@@ -1078,11 +1040,17 @@ export default function DetailsScreen() {
                     }}
                   />
                 ) : (
-                  <View className="px-4 py-8 items-center justify-center gap-2">
+                  <View className="px-4 py-8 items-center justify-center gap-3">
                     <Ionicons name="stats-chart-outline" size={32} color="#5a6070" />
-                    <Text className="text-[#8c93a4] text-xs">
+                    <Text className="text-[#8c93a4] text-xs text-center">
                       Ratings graph unavailable for this series.
                     </Text>
+                    <Pressable
+                      onPress={loadSeriesGraph}
+                      className="rounded-full bg-[#f2545b] px-5 py-2 active:opacity-80"
+                    >
+                      <Text className="text-white text-xs font-bold">Retry</Text>
+                    </Pressable>
                   </View>
                 )}
               </View>
@@ -1491,19 +1459,6 @@ export default function DetailsScreen() {
           </View>
         )}
       </Animated.ScrollView>
-
-      {/* ========================================================
-          13. FLOATING TOAST NOTIFICATION
-          ======================================================== */}
-      {toastMessage && (
-        <View
-          className="absolute self-center bg-[#1e2026] border border-white/20 px-5 py-2.5 rounded-full flex-row items-center gap-2 z-50 shadow-2xl"
-          style={{ bottom: insets.bottom + 24 }}
-        >
-          <Ionicons name="checkmark-circle" size={18} color="#10b981" />
-          <Text className="text-white text-[13px] font-bold">{toastMessage}</Text>
-        </View>
-      )}
     </View>
   );
 }

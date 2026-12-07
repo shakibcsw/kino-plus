@@ -3,19 +3,19 @@ import { getApiBaseUrl } from './api';
 /**
  * Google OAuth and Backend API Configuration constants for Kino+ Mobile
  *
- * Client IDs configured for Google Cloud Project 37729706552:
+ * Client IDs configured for Google Cloud Project 425815966389:
  * - Web Client ID (backend / offline access / token verification):
- *   37729706552-2q9plbq8v83h54qqj3a014jbpm4r00aj.apps.googleusercontent.com
+ *   425815966389-vvhqqn1q08r5etjub35ao0hp6ac3nr5c.apps.googleusercontent.com
  * - Android Client ID (Native Android package com.kino.mobile):
- *   37729706552-et5et3c75uf9gomo8f2g0cnd40acmt9e.apps.googleusercontent.com
+ *   425815966389-s6vr4m9s8r8dusnrfevrur2u3noingu5.apps.googleusercontent.com
  * - iOS Client ID (Native iOS bundle com.kino.mobile):
- *   37729706552-db8995ff7jbotp2vojbprgfvlic51ka0.apps.googleusercontent.com
+ *   425815966389-mv3ftmp643h6qk61mit8gfnapkdn866m.apps.googleusercontent.com
  */
 export const GOOGLE_AUTH_CONFIG = {
-  webClientId: '37729706552-2q9plbq8v83h54qqj3a014jbpm4r00aj.apps.googleusercontent.com',
-  androidClientId: '37729706552-et5et3c75uf9gomo8f2g0cnd40acmt9e.apps.googleusercontent.com',
-  iosClientId: '37729706552-db8995ff7jbotp2vojbprgfvlic51ka0.apps.googleusercontent.com',
-  iosUrlScheme: 'com.googleusercontent.apps.37729706552-db8995ff7jbotp2vojbprgfvlic51ka0',
+  webClientId: '425815966389-vvhqqn1q08r5etjub35ao0hp6ac3nr5c.apps.googleusercontent.com',
+  androidClientId: '425815966389-s6vr4m9s8r8dusnrfevrur2u3noingu5.apps.googleusercontent.com',
+  iosClientId: '425815966389-mv3ftmp643h6qk61mit8gfnapkdn866m.apps.googleusercontent.com',
+  iosUrlScheme: 'com.googleusercontent.apps.425815966389-mv3ftmp643h6qk61mit8gfnapkdn866m',
   scopes: ['profile', 'email'],
   offlineAccess: true,
 } as const;

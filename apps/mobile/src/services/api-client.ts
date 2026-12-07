@@ -13,6 +13,22 @@ export interface BackendAuthResponse {
   success: boolean;
 }
 
+const AUTH_REQUEST_TIMEOUT_MS = 5000;
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs = AUTH_REQUEST_TIMEOUT_MS
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 /**
  * Send mobile Google auth details to backend API for verification and logging
  */
@@ -22,7 +38,7 @@ export async function syncGoogleAuthWithBackend(
 ): Promise<BackendAuthResponse | null> {
   const url = `${API_CONFIG.baseUrl}${API_CONFIG.endpoints.mobileGoogleAuth}`;
   try {
-    const response = await fetch(url, {
+    const response = await fetchWithTimeout(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -53,7 +69,7 @@ export async function syncGoogleAuthWithBackend(
 export async function notifyBackendLogout(user?: User['user'] | null): Promise<boolean> {
   const url = `${API_CONFIG.baseUrl}${API_CONFIG.endpoints.logout}`;
   try {
-    const response = await fetch(url, {
+    const response = await fetchWithTimeout(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

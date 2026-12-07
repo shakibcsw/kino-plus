@@ -1,3 +1,4 @@
+import { ApiErrorState } from "@/components/api-error-state";
 import { HeaderSearchBar } from "@/components/header-search-bar";
 import { BottomTabInset } from "@/constants/theme";
 import { useScrollTabBar } from "@/hooks/use-scroll-tab-bar";
@@ -77,7 +78,7 @@ const CategoryCard = React.memo(function CategoryCard({
   return (
     <Pressable
       onPress={onPress}
-      className="overflow-hidden rounded-2xl border border-white/12 shadow-lg active:opacity-88 active:scale-[0.97]"
+      className="overflow-hidden rounded-2xl shadow-lg active:opacity-88 active:scale-[0.97]"
       style={[
         { width, height: 106 },
         {
@@ -267,22 +268,16 @@ export default function CategoriesScreen() {
 
         {/* Content */}
         {apiError ? (
-          <View className="flex-1 items-center justify-center gap-3 py-16">
-            <Ionicons name="cloud-offline-outline" size={48} color="#f2545b" />
-            <Text className="text-[20px] font-extrabold text-white mt-2">
-              Couldn't load categories
-            </Text>
-            <Text className="text-[13px] text-[#9aa0ad]">{apiError}</Text>
-            <Pressable
-              onPress={() => {
-                setIsLoading(true);
-                loadCategories();
-              }}
-              className="mt-2 self-center rounded-full bg-[#f2545b] px-5 py-2.5 active:opacity-80"
-            >
-              <Text className="text-white font-bold">Retry</Text>
-            </Pressable>
-          </View>
+          <ApiErrorState
+            title="Couldn't load categories"
+            message={apiError}
+            buttonLabel="Retry"
+            bottomPadding={insets.bottom + BottomTabInset}
+            onRetry={() => {
+              setIsLoading(true);
+              loadCategories();
+            }}
+          />
         ) : isLoading ? (
           <View
             className="flex-row flex-wrap px-3 pt-2 gap-3"

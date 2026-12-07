@@ -329,17 +329,20 @@ export async function warmAuthToken(): Promise<void> {
 async function _fetch<T>(
   endpoint: string,
   returnMeta: false,
-  retryOnAuth?: boolean
+  retryOnAuth?: boolean,
+  timeoutMs?: number
 ): Promise<T>;
 async function _fetch<T>(
   endpoint: string,
   returnMeta: true,
-  retryOnAuth?: boolean
+  retryOnAuth?: boolean,
+  timeoutMs?: number
 ): Promise<{ data: T; totalCount: number }>;
 async function _fetch<T>(
   endpoint: string,
   returnMeta: boolean,
-  retryOnAuth = true
+  retryOnAuth = true,
+  timeoutMs = 12000
 ): Promise<T | { data: T; totalCount: number }> {
   const url = `${getApiBaseUrl()}${endpoint}`;
   try {
@@ -347,7 +350,7 @@ async function _fetch<T>(
     const token = inMemoryAuthToken;
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -384,8 +387,8 @@ async function _fetch<T>(
   }
 }
 
-const fetchFromApi = <T>(endpoint: string, retryOnAuth = true) =>
-  _fetch<T>(endpoint, false, retryOnAuth);
+const fetchFromApi = <T>(endpoint: string, retryOnAuth = true, timeoutMs = 12000) =>
+  _fetch<T>(endpoint, false, retryOnAuth, timeoutMs);
 
 const fetchFromApiWithMeta = <T>(endpoint: string, retryOnAuth = true) =>
   _fetch<T>(endpoint, true, retryOnAuth);
@@ -845,7 +848,11 @@ export async function getTvSeriesRatings(
   if (cached) return cached;
 
   try {
-    const data = await fetchFromApi<SeriesRatingsGraphData>(`/movies/tv/${id}/ratings`);
+    const data = await fetchFromApi<SeriesRatingsGraphData>(
+      `/movies/tv/${id}/ratings`,
+      true,
+      30000
+    );
     if (data && data.seasons && data.seasons.length > 0) {
       cache.set(cacheKey, data, CacheTTL.LONG);
     }

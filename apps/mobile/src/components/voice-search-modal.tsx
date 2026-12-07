@@ -6,11 +6,12 @@ import {
   Pressable,
   Animated,
   Easing,
-  Platform,
-  ScrollView,
 } from 'react-native';
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import { WebView } from 'react-native-webview';
+import { Ionicons } from '@expo/vector-icons';
+import {
+  ExpoSpeechRecognitionModule,
+  useSpeechRecognitionEvent,
+} from 'expo-speech-recognition';
 import { BrandColors } from '@/constants/theme';
 
 export interface VoiceSearchModalProps {
@@ -18,7 +19,6 @@ export interface VoiceSearchModalProps {
   onClose: () => void;
   onSpeechResult: (transcript: string) => void;
 }
-
 
 export function VoiceSearchModal({
   visible,
@@ -28,31 +28,147 @@ export function VoiceSearchModal({
   const [transcript, setTranscript] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [statusMessage, setStatusMessage] = useState('Listening... Speak now');
-  const webViewRef = useRef<any>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const isVisibleRef = useRef(visible);
+  const hasSubmittedRef = useRef(false);
+  const errorMessageRef = useRef<string | null>(null);
+  const transcriptRef = useRef('');
+
+  isVisibleRef.current = visible;
+  errorMessageRef.current = errorMessage;
+  transcriptRef.current = transcript;
 
   // Pulse animation for the glowing mic ring
   const pulseAnim1 = useRef(new Animated.Value(1)).current;
   const pulseAnim2 = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(0.6)).current;
 
-  // Web Speech API reference for web platform
-  const webRecognitionRef = useRef<any>(null);
+  const handleConfirmSearch = useCallback(
+    (textToSearch: string) => {
+      const clean = textToSearch.trim();
+      if (!clean || hasSubmittedRef.current) return;
+      hasSubmittedRef.current = true;
+      onSpeechResult(clean);
+      onClose();
+    },
+    [onSpeechResult, onClose]
+  );
+
+  const startRecognition = useCallback(async () => {
+    hasSubmittedRef.current = false;
+    setTranscript('');
+    setErrorMessage(null);
+    setStatusMessage('Initializing microphone...');
+
+    try {
+      if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
+        setIsListening(false);
+        setStatusMessage('Voice search unavailable');
+        setErrorMessage('Speech recognition is not available on this device.');
+        return;
+      }
+
+      const permission =
+        await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      if (!isVisibleRef.current) return;
+
+      if (!permission.granted) {
+        setIsListening(false);
+        setStatusMessage('Microphone permission required');
+        setErrorMessage(
+          'Please allow microphone and speech recognition access to search by voice.'
+        );
+        return;
+      }
+
+      setStatusMessage('Listening... Speak now');
+      ExpoSpeechRecognitionModule.start({
+        lang: 'en-US',
+        interimResults: true,
+        continuous: false,
+        maxAlternatives: 1,
+      });
+    } catch (err: unknown) {
+      if (!isVisibleRef.current) return;
+      setIsListening(false);
+      setStatusMessage('Could not start voice search');
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Tap the microphone to try again.'
+      );
+    }
+  }, []);
+
+  useSpeechRecognitionEvent('start', () => {
+    if (!isVisibleRef.current) return;
+    setIsListening(true);
+    setErrorMessage(null);
+    setStatusMessage('Listening... Speak now');
+  });
+
+  useSpeechRecognitionEvent('result', (event) => {
+    if (!isVisibleRef.current) return;
+    const spoken = event.results?.[0]?.transcript?.trim() ?? '';
+    if (!spoken) return;
+
+    setTranscript(spoken);
+    if (event.isFinal) {
+      handleConfirmSearch(spoken);
+    }
+  });
+
+  useSpeechRecognitionEvent('error', (event) => {
+    if (!isVisibleRef.current || event.error === 'aborted') return;
+    setIsListening(false);
+
+    switch (event.error) {
+      case 'no-speech':
+      case 'speech-timeout':
+        setStatusMessage("Didn't catch that");
+        setErrorMessage('Tap the microphone to try again.');
+        break;
+      case 'not-allowed':
+      case 'service-not-allowed':
+        setStatusMessage('Permission or service unavailable');
+        setErrorMessage(
+          event.message ||
+            'Enable microphone permission and Google speech services.'
+        );
+        break;
+      case 'network':
+        setStatusMessage('Network error');
+        setErrorMessage('Check your internet connection and try again.');
+        break;
+      default:
+        setStatusMessage('Could not recognize speech');
+        setErrorMessage(event.message || 'Tap the microphone to try again.');
+        break;
+    }
+  });
+
+  useSpeechRecognitionEvent('end', () => {
+    setIsListening(false);
+    if (
+      isVisibleRef.current &&
+      !hasSubmittedRef.current &&
+      !transcriptRef.current.trim() &&
+      !errorMessageRef.current
+    ) {
+      setStatusMessage('Tap mic to try again');
+    }
+  });
 
   useEffect(() => {
     if (!visible) {
       setTranscript('');
       setIsListening(false);
+      setErrorMessage(null);
       setStatusMessage('Listening... Speak now');
-      if (webRecognitionRef.current) {
-        try {
-          webRecognitionRef.current.abort();
-        } catch {}
-      }
+      try {
+        ExpoSpeechRecognitionModule.abort();
+      } catch {}
       return;
     }
-
-    setIsListening(true);
-    setStatusMessage('Listening... Speak now');
 
     // Start pulsating animations
     const pulseLoop = Animated.loop(
@@ -100,149 +216,24 @@ export function VoiceSearchModal({
       ])
     );
     pulseLoop.start();
-
-    // If on Web platform: Use native browser SpeechRecognition API directly
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const SpeechRecognition =
-        (window as any).SpeechRecognition ||
-        (window as any).webkitSpeechRecognition;
-
-      if (SpeechRecognition) {
-        try {
-          const recognition = new SpeechRecognition();
-          recognition.continuous = false;
-          recognition.interimResults = true;
-          recognition.lang = 'en-US';
-
-          recognition.onstart = () => {
-            setIsListening(true);
-            setStatusMessage('Listening... Speak now');
-          };
-
-          recognition.onresult = (event: any) => {
-            let current = '';
-            for (let i = event.resultIndex; i < event.results.length; ++i) {
-              current += event.results[i][0].transcript;
-            }
-            if (current) {
-              setTranscript(current);
-            }
-            if (event.results[0] && event.results[0].isFinal) {
-              const final = event.results[0][0].transcript;
-              setTranscript(final);
-              handleConfirmSearch(final);
-            }
-          };
-
-          recognition.onerror = (e: any) => {
-            if (e.error !== 'no-speech') {
-              setStatusMessage('Tap a movie or speak clearly');
-            }
-          };
-
-          recognition.onend = () => {
-            setIsListening(false);
-          };
-
-          recognition.start();
-          webRecognitionRef.current = recognition;
-        } catch {
-          setStatusMessage('Speak movie title or tap suggestion');
-        }
-      } else {
-        setStatusMessage('Speak movie title or tap suggestion');
-      }
-    }
+    startRecognition();
 
     return () => {
       pulseLoop.stop();
-      if (webRecognitionRef.current) {
-        try {
-          webRecognitionRef.current.abort();
-        } catch {}
-      }
+      try {
+        ExpoSpeechRecognitionModule.abort();
+      } catch {}
     };
-  }, [visible, pulseAnim1, pulseAnim2, opacityAnim]);
+  }, [visible, pulseAnim1, pulseAnim2, opacityAnim, startRecognition]);
 
-  const handleConfirmSearch = useCallback(
-    (textToSearch: string) => {
-      const clean = textToSearch.trim();
-      if (!clean) return;
-      onSpeechResult(clean);
-      onClose();
-    },
-    [onSpeechResult, onClose]
-  );
-
-  // HTML content injected into hidden WebView for native Android/iOS
-  const webViewSpeechHtml = `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      </head>
-      <body>
-        <script>
-          const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SpeechRecognition) {
-            window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'unsupported' }));
-          } else {
-            const recognition = new SpeechRecognition();
-            recognition.continuous = false;
-            recognition.interimResults = true;
-            recognition.lang = 'en-US';
-
-            recognition.onstart = function() {
-              window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'start' }));
-            };
-
-            recognition.onresult = function(event) {
-              let current = '';
-              for (let i = event.resultIndex; i < event.results.length; ++i) {
-                current += event.results[i][0].transcript;
-              }
-              const isFinal = Boolean(event.results[event.results.length - 1].isFinal);
-              window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'result', text: current, isFinal }));
-            };
-
-            recognition.onerror = function(event) {
-              window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'error', error: event.error }));
-            };
-
-            recognition.onend = function() {
-              window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'end' }));
-            };
-
-            try {
-              recognition.start();
-            } catch (err) {
-              window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'error', error: err.message }));
-            }
-          }
-        </script>
-      </body>
-    </html>
-  `;
-
-  const handleWebViewMessage = (event: any) => {
-    try {
-      const data = JSON.parse(event.nativeEvent.data);
-      if (data.type === 'start') {
-        setIsListening(true);
-        setStatusMessage('Listening... Speak now');
-      } else if (data.type === 'result') {
-        if (data.text) {
-          setTranscript(data.text);
-        }
-        if (data.isFinal && data.text) {
-          handleConfirmSearch(data.text);
-        }
-      } else if (data.type === 'unsupported') {
-        setStatusMessage('Speak movie title or tap suggestion');
-      } else if (data.type === 'end') {
-        setIsListening(false);
-      }
-    } catch {}
+  const handleMicPress = () => {
+    if (isListening) {
+      try {
+        ExpoSpeechRecognitionModule.stop();
+      } catch {}
+    } else {
+      startRecognition();
+    }
   };
 
   return (
@@ -270,46 +261,51 @@ export function VoiceSearchModal({
 
           {/* Pulsing Animated Mic Centerpiece */}
           <View className="h-44 w-44 items-center justify-center my-2">
-            {/* Outer wave ring */}
-            <Animated.View
-              style={{
-                position: 'absolute',
-                width: 110,
-                height: 110,
-                borderRadius: 55,
-                backgroundColor: BrandColors.primary,
-                opacity: opacityAnim,
-                transform: [{ scale: pulseAnim2 }],
-              }}
-            />
+            {isListening && (
+              <>
+                <Animated.View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    width: 110,
+                    height: 110,
+                    borderRadius: 55,
+                    backgroundColor: BrandColors.primary,
+                    opacity: opacityAnim,
+                    transform: [{ scale: pulseAnim2 }],
+                  }}
+                />
 
-            {/* Inner wave ring */}
-            <Animated.View
-              style={{
-                position: 'absolute',
-                width: 95,
-                height: 95,
-                borderRadius: 47.5,
-                backgroundColor: BrandColors.primary,
-                opacity: 0.35,
-                transform: [{ scale: pulseAnim1 }],
-              }}
-            />
+                <Animated.View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    width: 95,
+                    height: 95,
+                    borderRadius: 47.5,
+                    backgroundColor: BrandColors.primary,
+                    opacity: 0.35,
+                    transform: [{ scale: pulseAnim1 }],
+                  }}
+                />
+              </>
+            )}
 
             {/* Core mic button */}
-            <View
-              className="w-20 h-20 rounded-full items-center justify-center shadow-lg"
+            <Pressable
+              onPress={handleMicPress}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isListening ? 'Stop voice recognition' : 'Start voice recognition'
+              }
+              className="w-20 h-20 rounded-full items-center justify-center shadow-lg active:opacity-85"
               style={{
                 backgroundColor: isListening ? BrandColors.primary : '#262933',
                 elevation: 10,
               }}
             >
-              <Ionicons
-                name="mic"
-                size={38}
-                color="#ffffff"
-              />
-            </View>
+              <Ionicons name="mic" size={38} color="#ffffff" />
+            </Pressable>
           </View>
 
           {/* Status Label */}
@@ -317,10 +313,10 @@ export function VoiceSearchModal({
             {transcript ? `"${transcript}"` : statusMessage}
           </Text>
 
-          <Text className="mt-1.5 text-[13px] text-[#8a91a0] text-center max-w-[280px]">
+          <Text className="mt-1.5 text-[13px] text-[#8a91a0] text-center max-w-[290px]">
             {transcript
               ? 'Transcribing your voice in real-time...'
-              : 'Say a movie title, TV show, or genre to search'}
+              : errorMessage || 'Say a movie title, TV show, or genre to search'}
           </Text>
 
           {/* If transcript exists, action button to search immediately */}
@@ -334,27 +330,6 @@ export function VoiceSearchModal({
                 Search for "{transcript}"
               </Text>
             </Pressable>
-          )}
-
-
-          {/* Hidden WebView on native platforms to process Web Speech API */}
-          {Platform.OS !== 'web' && (
-            <View style={{ width: 0, height: 0, opacity: 0, overflow: 'hidden' }}>
-              <WebView
-                ref={webViewRef}
-                originWhitelist={['*']}
-                source={{ html: webViewSpeechHtml }}
-                onMessage={handleWebViewMessage}
-                mediaPlaybackRequiresUserAction={false}
-                allowsInlineMediaPlayback={true}
-                javaScriptEnabled={true}
-                onPermissionRequest={(request: any) => {
-                  try {
-                    request.grant(request.resources);
-                  } catch {}
-                }}
-              />
-            </View>
           )}
         </View>
       </View>

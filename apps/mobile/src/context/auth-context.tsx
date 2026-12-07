@@ -99,14 +99,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // 0a. Warm in-memory auth token immediately so API calls never hit Keystore per-request
         await warmAuthToken();
 
-        // 1. Fast restore from Expo SecureStore
-        const stored = await getSecureSession();
+        // 1. Fast restore from Expo SecureStore (non-blocking if user/guest already cached)
+        const [stored, guestActive] = await Promise.all([
+          getSecureSession(),
+          getGuestSession(),
+        ]);
+
         if (stored.user && isMounted) {
           setUser(stored.user);
           if (stored.accessToken) {
             setAuthToken(stored.accessToken);
             setServiceAuthToken(stored.accessToken);
           }
+          // Unblock UI immediately instead of stalling on backend network sync
+          setIsLoading(false);
+        } else if (guestActive && isMounted) {
+          setIsGuest(true);
+          setIsLoading(false);
         }
 
         // 2. Silent Google Sign-In verification to refresh token and backend session on native
@@ -117,10 +126,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const activeUser = silentResult.user;
             if (isMounted) {
               setUser(activeUser);
+              setIsGuest(false);
               if (silentResult.idToken) setIdToken(silentResult.idToken);
+              setIsLoading(false);
             }
 
-            // Sync with backend to refresh Kino JWT access token
+            // Sync with backend in background to refresh Kino JWT access token
             const backendRes = await syncGoogleAuthWithBackend(
               activeUser,
               silentResult.idToken
@@ -146,8 +157,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           console.warn('[AuthContext] Silent sign-in check notice:', silentErr);
         }
 
-        // 3. Fallback: If silent Google sign-in didn't refresh tokens, but we have a stored user or refresh token,
-        // sync with the backend to ensure a live session exists in PostgreSQL
+        // 3. Fallback: If silent Google sign-in didn't refresh tokens, but we have a stored user,
+        // sync with the backend in background so startup never blocks when the API is offline
         if (!refreshedSuccessfully && stored.user) {
           try {
             const syncRes = await syncGoogleAuthWithBackend(stored.user);
@@ -166,7 +177,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             console.warn('[AuthContext] Background sync with stored user notice:', syncErr);
           }
         } else if (!stored.user && !refreshedSuccessfully) {
-          const guestActive = await getGuestSession();
           if (isMounted) {
             setUser(null);
             setAuthToken(null);

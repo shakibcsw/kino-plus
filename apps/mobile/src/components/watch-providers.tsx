@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   Pressable,
   ScrollView,
-  ActivityIndicator,
   Linking,
+  Animated,
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,6 +18,59 @@ import {
 interface WatchProvidersProps {
   mediaId: string | number;
   mediaType: 'movie' | 'tv';
+}
+
+function WatchProvidersSkeleton() {
+  const pulseAnim = useRef(new Animated.Value(0.35)).current;
+
+  useEffect(() => {
+    const anim = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 0.7,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 0.35,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [pulseAnim]);
+
+  return (
+    <View className="px-4 mb-5">
+      <Animated.View
+        style={{
+          width: 112,
+          height: 14,
+          borderRadius: 5,
+          backgroundColor: '#1c1f26',
+          opacity: pulseAnim,
+          marginBottom: 12,
+        }}
+      />
+
+      <View className="flex-row gap-2.5">
+        {[0, 1, 2, 3].map((idx) => (
+          <Animated.View
+            key={idx}
+            style={{
+              width: 92,
+              height: 86,
+              borderRadius: 16,
+              backgroundColor: '#15161c',
+              opacity: pulseAnim,
+            }}
+          />
+        ))}
+      </View>
+    </View>
+  );
 }
 
 export function WatchProviders({
@@ -56,12 +109,7 @@ export function WatchProviders({
   };
 
   if (isLoading) {
-    return (
-      <View className="px-4 py-3 flex-row items-center gap-2">
-        <ActivityIndicator size="small" color="#f2545b" />
-        <Text className="text-[#8c93a4] text-xs">Checking availability...</Text>
-      </View>
-    );
+    return <WatchProvidersSkeleton />;
   }
 
   const streaming = data?.streaming || [];
@@ -84,7 +132,7 @@ export function WatchProviders({
       <Pressable
         key={`${item.id}-${item.category}`}
         onPress={() => handleOpenLink()}
-        className="items-center bg-[#15161c] p-2.5 rounded-2xl border border-white/10 active:opacity-75 mr-2.5 shadow-sm"
+        className="items-center bg-[#15161c] p-2.5 rounded-2xl active:opacity-75 mr-2.5 shadow-sm"
         style={{ width: 92 }}
       >
         <View className="w-11 h-11 rounded-xl overflow-hidden bg-black/60 mb-1.5">
