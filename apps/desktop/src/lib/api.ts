@@ -155,7 +155,9 @@ export async function toggleWatchlist(item: {
 
 export async function fetchSearchHistory(): Promise<string[]> {
   try {
-    const data = await request<any[]>("/user/search-history");
+    const data = await request<Array<string | { query?: string }>>(
+      "/user/search-history",
+    );
     return (data || []).map((row) => (typeof row === "string" ? row : row.query || ""));
   } catch {
     return [];
@@ -230,10 +232,25 @@ export async function fetchUserSessions(
   total: number;
 }> {
   try {
-    const res = await request<any>(`/auth/sessions?page=${page}&limit=${limit}`);
+    type ApiSession = {
+      id: string;
+      userAgent?: string;
+      ipAddress?: string;
+      createdAt?: string;
+      lastActiveAt?: string;
+    };
+    type ApiSessionsResponse = {
+      data?: ApiSessionsResponse;
+      current?: ApiSession | null;
+      sessions?: ApiSession[];
+      total?: number;
+    };
+    const res = await request<ApiSessionsResponse>(
+      `/auth/sessions?page=${page}&limit=${limit}`,
+    );
 
     const apiData = res?.data || res;
-    if (apiData && (apiData.sessions?.length > 0 || apiData.current)) {
+    if (apiData && (Boolean(apiData.sessions?.length) || apiData.current)) {
       const list: SessionItem[] = [];
 
       if (apiData.current && page === 1) {
@@ -480,10 +497,10 @@ export async function fetchMediaByCategory(
   page: number = 1,
 ): Promise<MediaItem[]> {
   try {
-    const data = await request<any>(
+    const data = await request<MediaItem[] | { items?: MediaItem[] }>(
       `/movies/category/${encodeURIComponent(category)}?mediaType=${mediaType}&page=${page}`,
     );
-    return data?.items || (Array.isArray(data) ? data : []);
+    return Array.isArray(data) ? data : data.items || [];
   } catch {
     return [];
   }

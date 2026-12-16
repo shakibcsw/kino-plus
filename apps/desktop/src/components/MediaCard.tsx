@@ -12,6 +12,16 @@ interface MediaCardProps {
   expandOnHover?: boolean;
 }
 
+type SharedMediaCardProps = {
+  item: MediaItem;
+  onClick: (item: MediaItem) => void;
+  isWatchlisted?: boolean;
+  onToggleWatchlist?: (item: MediaItem) => void;
+  expandOnHover?: boolean;
+  renderImage: RenderMediaImage;
+  fetchLogo?: typeof fetchMediaLogo;
+};
+
 const renderPlainImage: RenderMediaImage = (src, alt, fill) => (
   <img
     src={src}
@@ -36,11 +46,11 @@ export default function MediaCard({
     onToggleWatchlist?.(item);
   };
 
-  const CardComponent = SharedMediaCard as React.ComponentType<any>;
+  const CardComponent = SharedMediaCard as unknown as React.ComponentType<SharedMediaCardProps>;
 
   return (
     <CardComponent
-      item={item as any}
+      item={item}
       onClick={handleCardClick}
       isWatchlisted={isWatchlisted}
       onToggleWatchlist={onToggleWatchlist ? handleToggleWatchlist : undefined}

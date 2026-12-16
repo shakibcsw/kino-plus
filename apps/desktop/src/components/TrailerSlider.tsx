@@ -12,6 +12,10 @@ interface TrailerSliderProps {
   onPlayTrailer?: (item: TrailerItem) => void;
 }
 
+type SharedTrailerSliderProps = TrailerSliderProps & {
+  renderImage: RenderTrailerImage;
+};
+
 const renderPlainImage: RenderTrailerImage = (src, alt, fill) => (
   <img
     src={src}
@@ -22,7 +26,7 @@ const renderPlainImage: RenderTrailerImage = (src, alt, fill) => (
 );
 
 export default function TrailerSlider(props: TrailerSliderProps): React.ReactElement {
-  const SliderComponent = SharedTrailerSlider as React.ComponentType<any>;
+  const SliderComponent = SharedTrailerSlider as unknown as React.ComponentType<SharedTrailerSliderProps>;
   return <SliderComponent {...props} renderImage={renderPlainImage} />;
 }
 

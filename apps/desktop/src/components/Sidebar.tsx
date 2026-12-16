@@ -18,7 +18,11 @@ export type NavTabId =
   | "watchlist"
   | "profile";
 
-export const SIDEBAR_ITEMS: { id: NavTabId; label: string; icon: React.FC<any> }[] = [
+const SIDEBAR_ITEMS: {
+  id: NavTabId;
+  label: string;
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+}[] = [
   { id: "home", label: "Home", icon: HomeIcon },
   { id: "movies", label: "Movies", icon: FilmIcon },
   { id: "tv-shows", label: "TV Shows", icon: TvIcon },

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import type { IpcRendererEvent } from "electron";
 import "./App.css";
 import {
   UserProfile,
@@ -125,11 +126,13 @@ export default function App(): React.ReactElement {
           }
           return;
         }
-      } catch {}
+      } catch {
+        // Fall back to the legacy deep-link token parser below.
+      }
 
       setAuthStatus("error");
       setErrorMessage("Failed to retrieve user profile after login.");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("[Desktop] Auth handling error:", err);
       setAuthStatus("error");
       setErrorMessage("Failed to complete sign-in. Please try again.");
@@ -142,7 +145,7 @@ export default function App(): React.ReactElement {
 
     // 1. Direct tokens from loopback server (http://127.0.0.1:45678/callback)
     const handleAuthTokens = (
-      _event: any,
+      _event: IpcRendererEvent,
       payload: { token: string; refreshToken?: string },
     ) => {
       console.log("[Desktop] Received auth-tokens via loopback server");
@@ -152,7 +155,7 @@ export default function App(): React.ReactElement {
     };
 
     // 2. Direct tokens from OS deep link (kinoplus://auth/callback?token=...&refreshToken=...)
-    const handleDeepLink = (_event: any, url: string) => {
+    const handleDeepLink = (_event: IpcRendererEvent, url: string) => {
       console.log("[Desktop] Received deep-link:", url);
       try {
         const parsed = new URL(url);
@@ -162,7 +165,9 @@ export default function App(): React.ReactElement {
           handleAuthSuccess(token, refreshToken || undefined);
           return;
         }
-      } catch {}
+      } catch {
+        // Fall back to parsing the token from the URL below.
+      }
 
       const matchToken = url.match(/[?&]token=([^&]+)/);
       const matchRefresh = url.match(/[?&]refreshToken=([^&]+)/);
@@ -199,11 +204,13 @@ export default function App(): React.ReactElement {
       } else {
         window.open(targetAuthUrl, "_blank");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("[Desktop] Auth launch error:", err);
       setAuthStatus("error");
       setErrorMessage(
-        err?.message || "Failed to open browser for authentication.",
+        err instanceof Error
+          ? err.message
+          : "Failed to open browser for authentication.",
       );
     }
   };

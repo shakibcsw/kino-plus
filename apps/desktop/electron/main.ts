@@ -41,7 +41,9 @@ function startAuthLoopbackServer() {
         );
         return;
       }
-    } catch {}
+    } catch {
+      // Invalid callback URLs fall through to the 404 response.
+    }
     res.writeHead(404);
     res.end();
   });
