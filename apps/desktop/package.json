@@ -29,7 +29,7 @@
     "tailwindcss": "^4.0.0",
     "typescript": "^5.2.2",
     "vite": "^5.1.6",
-    "electron": "^30.0.1",
+    "electron": "30.5.1",
     "electron-builder": "^24.13.3",
     "vite-plugin-electron": "^0.28.6",
     "vite-plugin-electron-renderer": "^0.14.5"
