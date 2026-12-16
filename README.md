@@ -22,6 +22,48 @@ Discover, track, and stream movies, TV series, and anime seamlessly across Web, 
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph Clients["Kino Plus Clients"]
+        Web["Web App<br/>(Next.js)"]
+        Mobile["Mobile App<br/>(Expo / React Native)"]
+        Desktop["Desktop App<br/>(Electron)"]
+        SharedUI["Shared UI package<br/>(@repo/ui)"]
+        Web --- SharedUI
+        Mobile --- SharedUI
+        Desktop --- SharedUI
+    end
+
+    subgraph Backend["Kino Plus API (Express)"]
+        API["REST API"]
+        Auth["Google OAuth<br/>JWT & device sessions"]
+        Media["Media discovery & search"]
+        UserData["Watchlist, history & user data"]
+        Storage["S3-compatible storage service"]
+    end
+
+    Database[("PostgreSQL")]
+    TMDb["TMDb API<br/>(catalog, ratings & providers)"]
+    Google["Google OAuth"]
+    ObjectStore[("S3-compatible storage")]
+
+    Web --> API
+    Mobile --> API
+    Desktop --> API
+    API --> Auth
+    Auth <--> Google
+    API --> Media
+    Media <--> TMDb
+    API --> UserData
+    UserData <--> Database
+    API --> Storage
+    Storage <--> ObjectStore
+```
+
+---
+
 ## 🚀 Platforms & Applications
 
 | Platform | Path | Tech Stack | Highlights |
@@ -157,3 +199,4 @@ Have questions, suggestions, or want to collaborate? Feel free to reach out:
 ## 📄 License
 
 This project is licensed under the [MIT License](./LICENSE).
+
