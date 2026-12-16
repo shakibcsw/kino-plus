@@ -154,7 +154,7 @@ export function isClientAuthenticated(): boolean {
  */
 export function initiateGoogleLogin(): void {
   if (typeof window === "undefined") return;
-  window.location.href = `${API_BASE_URL}/auth/google`;
+  window.location.replace(`${API_BASE_URL}/auth/google`);
 }
 
 /**

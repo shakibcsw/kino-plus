@@ -227,8 +227,8 @@ async function fetchFromApi<T>(endpoint: string): Promise<T> {
     }
 
     return json.data as T;
-  } catch (err: any) {
-    if (err?.message !== "Internal Server Error") {
+  } catch (err: unknown) {
+    if (!(err instanceof Error) || err.message !== "Internal Server Error") {
       console.error(`[API Network Error] ${endpoint}:`, err);
     }
     throw new Error("Internal Server Error");
@@ -404,7 +404,7 @@ export async function getMediaLogo(
       `/movies/${id}/logo?type=${type}`,
     );
     return res?.logo || null;
-  } catch (err) {
+  } catch {
     return null;
   }
 }
@@ -457,7 +457,7 @@ export async function getWatchProviders(
 
 export interface SearchMediaResponse {
   results: TrendingMovie[];
-  channels: any[];
+  channels: Array<Record<string, unknown>>;
   totalResults: number;
   totalPages: number;
   page: number;

@@ -4,7 +4,10 @@ import React from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { TrailerItem } from "../lib/tmdb";
-import { TrailerSlider as SharedTrailerSlider } from "@repo/ui/trailer-slider";
+import {
+  TrailerSlider as SharedTrailerSlider,
+  type TrailerSliderProps as SharedTrailerSliderProps,
+} from "@repo/ui/trailer-slider";
 import { type RenderTrailerImage } from "@repo/ui/trailer-card";
 
 interface TrailerSliderProps {
@@ -35,7 +38,10 @@ export default function TrailerSlider({
 }: TrailerSliderProps): React.ReactElement {
   const router = useRouter();
 
-  const handlePlayTrailer = (item: any) => {
+  const handlePlayTrailer = (item: {
+    id: string | number;
+    linkUrl?: string;
+  }) => {
     if (item.linkUrl) {
       router.push(item.linkUrl);
     } else if (item.id) {
@@ -43,7 +49,9 @@ export default function TrailerSlider({
     }
   };
 
-  const SliderComponent = SharedTrailerSlider as React.ComponentType<any>;
+  const SliderComponent = SharedTrailerSlider as unknown as React.ComponentType<
+    SharedTrailerSliderProps
+  >;
 
   return (
     <SliderComponent

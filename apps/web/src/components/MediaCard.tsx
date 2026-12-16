@@ -5,7 +5,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { TrendingMovie, getMediaLogo } from "../lib/tmdb";
 import { useUserData } from "../context/UserDataContext";
-import { MediaCard as SharedMediaCard, type RenderMediaImage } from "@repo/ui/media-card";
+import {
+  MediaCard as SharedMediaCard,
+  type MediaCardItem,
+  type RenderMediaImage,
+} from "@repo/ui/media-card";
 
 interface MediaCardProps {
   item: TrendingMovie;
@@ -43,12 +47,12 @@ export default function MediaCard({
   const mediaType = (item.mediaType || "movie") as "movie" | "tv";
   const isWatchlisted = isInWatchlist(mediaType, item.id);
 
-  const handleCardClick = (clickedItem: any) => {
+  const handleCardClick = (clickedItem: MediaCardItem) => {
     const detailsUrl = clickedItem.mediaType === "tv" ? `/tv/${clickedItem.id}` : `/movie/${clickedItem.id}`;
     router.push(detailsUrl);
   };
 
-  const handleToggleWatchlist = (clickedItem: any) => {
+  const handleToggleWatchlist = (clickedItem: MediaCardItem) => {
     toggleWatchlist({
       mediaId: clickedItem.id,
       mediaType: clickedItem.mediaType || "movie",
@@ -60,13 +64,13 @@ export default function MediaCard({
       overview: clickedItem.overview,
       rating: clickedItem.rating,
       voteAverage: clickedItem.rating,
-      category: (clickedItem as any).category,
+      category: (clickedItem as MediaCardItem & { category?: string }).category,
     });
   };
 
   return (
     <SharedMediaCard
-      item={item as any}
+      item={item as unknown as MediaCardItem}
       onClick={handleCardClick}
       isWatchlisted={isWatchlisted}
       onToggleWatchlist={handleToggleWatchlist}

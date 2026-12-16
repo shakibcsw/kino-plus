@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   FormattedSeason,
   FormattedEpisode,
@@ -35,7 +33,6 @@ export default function SeasonsEpisodesModal({
   initialTab = "episodes",
   onSelectEpisode,
 }: SeasonsEpisodesModalProps) {
-  const router = useRouter();
   const [activeTab, setActiveTab] = useState<"episodes" | "graph">(initialTab);
   const [selectedSeason, setSelectedSeason] = useState<number>(initialSeason);
   const [episodes, setEpisodes] = useState<FormattedEpisode[]>([]);

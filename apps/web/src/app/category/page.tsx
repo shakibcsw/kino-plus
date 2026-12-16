@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import AuthModal from "../../components/AuthModal";
@@ -11,7 +11,6 @@ import { getCategoryVisual } from "../../lib/categories";
 import { getMediaByCategory, TrendingMovie } from "../../lib/tmdb";
 
 function CategoryMediaContent(): React.ReactElement {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const categoryName =
@@ -61,7 +60,7 @@ function CategoryMediaContent(): React.ReactElement {
         }
         setTotalPages(response.totalPages || 1);
         setError(null);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error(`Failed to load media for ${cat}:`, err);
         setError("Failed to load titles for this category. Please try again.");
       } finally {

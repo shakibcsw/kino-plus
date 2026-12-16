@@ -1,7 +1,6 @@
 import {
   API_BASE_URL,
   getClientAccessToken,
-  dispatchUnauthorized,
   authenticatedFetch,
 } from "./auth.client";
 

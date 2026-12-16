@@ -131,7 +131,7 @@ function SearchResultsContent() {
     return () => {
       isMounted = false;
     };
-  }, [debouncedQuery]);
+  }, [debouncedQuery, addSearchHistory, movies.length]);
 
   // Filtered Media
   const movieCount = useMemo(

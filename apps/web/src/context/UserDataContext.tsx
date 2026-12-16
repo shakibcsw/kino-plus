@@ -13,7 +13,6 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "./AuthContext";
 import {
   WatchlistItem,
-  FavoriteChannelItem,
   fetchWatchlist,
   addToWatchlist,
   removeFromWatchlist,
@@ -204,7 +203,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({
     // All other pages (account, settings, etc.) — no background fetches needed
   }, [
     isAuthLoading,
-    user?.id,
+    user,
     pathname,
     refreshWatchlist,
     refreshFavorites,

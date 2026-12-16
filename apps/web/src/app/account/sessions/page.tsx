@@ -6,7 +6,6 @@ import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import AuthModal from "../../../components/AuthModal";
 import AccountSidebar from "../AccountSidebar";
-import { useAuth } from "../../../context/AuthContext";
 import { API_BASE_URL, getClientAccessToken } from "../../../lib/auth.client";
 
 interface SessionItem {
@@ -61,7 +60,6 @@ function parseUserAgent(ua?: string | null): {
 function SessionsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user } = useAuth();
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [sessions, setSessions] = useState<SessionItem[]>([]);

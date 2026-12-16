@@ -158,7 +158,7 @@ export function AuthenticatedHeader({
     if (searchQuery !== undefined && searchQuery !== query) {
       setQuery(searchQuery);
     }
-  }, [searchQuery]);
+  }, [searchQuery, query]);
 
   // Close dropdown on route change
   useEffect(() => {

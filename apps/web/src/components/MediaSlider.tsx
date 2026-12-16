@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import Image from "next/image";
 import { TrendingMovie } from "../lib/tmdb";
 import MediaCard from "./MediaCard";
 

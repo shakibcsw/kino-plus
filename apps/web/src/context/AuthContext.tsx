@@ -128,7 +128,7 @@ export const AuthProvider: React.FC<{
       clearClientAuth();
       // Only redirect if not already on the landing page
       if (typeof window !== "undefined" && window.location.pathname !== "/") {
-        window.location.href = "/";
+        window.location.replace("/");
       } else if (typeof window !== "undefined") {
         // Already on landing page — force a reload so auth screen is shown cleanly
         window.location.reload();
@@ -272,7 +272,7 @@ export const AuthProvider: React.FC<{
       setRefreshToken(null);
       clearClientAuth();
       if (window.location.pathname !== "/") {
-        window.location.href = "/";
+        window.location.replace("/");
       } else {
         window.location.reload();
       }
