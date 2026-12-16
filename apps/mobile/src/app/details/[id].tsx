@@ -652,7 +652,7 @@ export default function DetailsScreen() {
               {/* Tagline */}
               {media.tagline ? (
                 <Text className="text-white/60 text-[12px] italic leading-4 mb-2" numberOfLines={2}>
-                  "{media.tagline}"
+                  &quot;{media.tagline}&quot;
                 </Text>
               ) : null}
 

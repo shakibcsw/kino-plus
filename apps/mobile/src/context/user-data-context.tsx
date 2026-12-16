@@ -117,7 +117,6 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     if (!userId || !authToken) {
       lastFetchedUserKeyRef.current = null;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setWatchlist((prev) => (prev.length === 0 ? prev : []));
       setFavoriteChannels((prev) => (prev.length === 0 ? prev : []));
       return;

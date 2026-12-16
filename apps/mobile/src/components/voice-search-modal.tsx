@@ -327,7 +327,7 @@ export function VoiceSearchModal({
             >
               <Ionicons name="search" size={18} color="#ffffff" />
               <Text className="ml-2 text-[15px] font-bold text-white">
-                Search for "{transcript}"
+                Search for &quot;{transcript}&quot;
               </Text>
             </Pressable>
           )}
