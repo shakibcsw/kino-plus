@@ -69,20 +69,16 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
-import com.kino.tv.data.LiveChannel
-import com.kino.tv.data.LiveTvRepository
 import com.kino.tv.data.MediaItem
 import com.kino.tv.data.TmdbRepository
 import com.kino.tv.data.UserDataRepository
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
 fun SearchScreen(
     onMediaClick: (MediaItem) -> Unit,
-    onLiveChannelClick: (LiveChannel, List<LiveChannel>, Int) -> Unit = { _, _, _ -> },
     onCategorySelected: (String) -> Unit = {},
     onBackToHome: () -> Unit = {},
     firstKeyFocusRequester: FocusRequester = remember { FocusRequester() },
@@ -94,14 +90,12 @@ fun SearchScreen(
     val repository = remember { TmdbRepository() }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
-    val liveTvRepo = remember { LiveTvRepository(context) }
     val userDataRepo = remember { UserDataRepository.getInstance(context) }
     val searchHistory by userDataRepo.searchHistory
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedGenre by remember { mutableStateOf<String?>(null) }
     var mediaItems by remember { mutableStateOf<List<MediaItem>>(emptyList()) }
-    var liveChannels by remember { mutableStateOf<List<LiveChannel>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
 
     val internalHeaderFocusRequester = remember { FocusRequester() }
@@ -114,32 +108,15 @@ fun SearchScreen(
     fun triggerSearch(query: String) {
         searchJob?.cancel()
         searchJob = coroutineScope.launch {
+            isLoading = true
             if (query.isBlank()) {
-                if (selectedGenre != null) {
-                    isLoading = true
-                    val mDeferred = async { repository.getMediaByGenre(selectedGenre!!) }
-                    val cDeferred = async { liveTvRepo.searchChannels(selectedGenre!!) }
-                    mediaItems = mDeferred.await()
-                    liveChannels = cDeferred.await()
-                    isLoading = false
-                } else {
-                    isLoading = true
-                    mediaItems = repository.getSearchRecommendations()
-                    liveChannels = emptyList()
-                    isLoading = false
-                }
+                mediaItems = if (selectedGenre != null) repository.getMediaByGenre(selectedGenre!!) else repository.getSearchRecommendations()
             } else {
-                isLoading = true
                 delay(250)
-                val mDeferred = async { repository.searchMedia(query) }
-                val cDeferred = async { liveTvRepo.searchChannels(query) }
-                mediaItems = mDeferred.await()
-                liveChannels = cDeferred.await()
-                isLoading = false
-                if (query.trim().length >= 2) {
-                    userDataRepo.addSearchQuery(query.trim())
-                }
+                mediaItems = repository.searchMedia(query)
+                if (query.trim().length >= 2) userDataRepo.addSearchQuery(query.trim())
             }
+            isLoading = false
         }
     }
 
@@ -149,10 +126,7 @@ fun SearchScreen(
         searchJob?.cancel()
         searchJob = coroutineScope.launch {
             isLoading = true
-            val mDeferred = async { repository.getMediaByGenre(genre) }
-            val cDeferred = async { liveTvRepo.searchChannels(genre) }
-            mediaItems = mDeferred.await()
-            liveChannels = cDeferred.await()
+            mediaItems = repository.getMediaByGenre(genre)
             isLoading = false
         }
     }
@@ -458,7 +432,7 @@ fun SearchScreen(
 
                 if (isLoading) {
                     SkeletonGrid(columns = 4, itemCount = 8)
-                } else if (mediaItems.isEmpty() && liveChannels.isEmpty() && searchQuery.isNotBlank()) {
+                } else if (mediaItems.isEmpty() && searchQuery.isNotBlank()) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -470,13 +444,13 @@ fun SearchScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "No titles or channels found matching \"$searchQuery\"",
+                                text = "No titles found matching \"$searchQuery\"",
                                 color = Color.White.copy(alpha = 0.8f),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Try searching for a different movie, TV show, or live channel name.",
+                                text = "Try searching for a different movie or TV show.",
                                 color = Color.White.copy(alpha = 0.5f),
                                 fontSize = 14.sp
                             )
@@ -489,70 +463,7 @@ fun SearchScreen(
                             .focusRequester(gridFocusRequester),
                         contentPadding = PaddingValues(bottom = 40.dp)
                     ) {
-                        if (liveChannels.isNotEmpty()) {
-                            item {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.padding(bottom = 10.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .background(Color(0xFFE50914), RoundedCornerShape(4.dp))
-                                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = "LIVE",
-                                            color = Color.White,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                    Text(
-                                        text = "Live TV Channels (${liveChannels.size})",
-                                        color = Color.White,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-
-                            item {
-                                LazyRow(
-                                    contentPadding = PaddingValues(bottom = 20.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    itemsIndexed(
-                                        items = liveChannels,
-                                        key = { _, ch -> "ch_${ch.id}_${ch.name}" }
-                                    ) { chIdx, channel ->
-                                        LiveChannelCard(
-                                            channel = channel,
-                                            onClick = { onLiveChannelClick(channel, liveChannels, chIdx) },
-                                            modifier = Modifier.focusProperties {
-                                                up = resolvedHeaderRequester
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
                         if (mediaItems.isNotEmpty()) {
-                            if (liveChannels.isNotEmpty()) {
-                                item {
-                                    Text(
-                                        text = "Movies & TV Series (${mediaItems.size})",
-                                        color = Color.White,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(bottom = 12.dp)
-                                    )
-                                }
-                            }
-
-                            val hasLiveChannelsAbove = liveChannels.isNotEmpty()
                             val hasHistoryAbove = searchQuery.isBlank() && selectedGenre == null && searchHistory.isNotEmpty()
 
                             itemsIndexed(
@@ -572,7 +483,7 @@ fun SearchScreen(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .focusProperties {
-                                                    if (rowIndex == 0 && !hasLiveChannelsAbove && !hasHistoryAbove) {
+                                                    if (rowIndex == 0 && !hasHistoryAbove) {
                                                         up = resolvedHeaderRequester
                                                     }
                                                 }

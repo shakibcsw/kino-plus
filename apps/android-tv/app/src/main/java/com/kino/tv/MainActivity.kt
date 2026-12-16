@@ -17,7 +17,6 @@ import coil.Coil
 import coil.ImageLoader
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
-import com.kino.tv.data.LiveChannel
 import com.kino.tv.data.MediaItem
 import com.kino.tv.ui.IntroAnimation
 import com.kino.tv.ui.MediaDetailScreen
@@ -31,15 +30,10 @@ data class PlaybackItem(
     val title: String,
     val tmdbId: Long = 0L,
     val isMovie: Boolean = true,
-    val streamUrl: String? = null,
-    val referer: String? = null,
-    val isLive: Boolean = false,
     val season: Int = 1,
     val episode: Int = 1,
     val posterPath: String? = null,
     val backdropPath: String? = null,
-    val liveChannels: List<LiveChannel> = emptyList(),
-    val currentChannelIndex: Int = 0
 )
 
 class MainActivity : ComponentActivity() {
@@ -117,15 +111,10 @@ class MainActivity : ComponentActivity() {
                             tmdbId = activePlayback!!.tmdbId,
                             isMovie = activePlayback!!.isMovie,
                             title = activePlayback!!.title,
-                            streamUrl = activePlayback!!.streamUrl,
-                            referer = activePlayback!!.referer,
-                            isLive = activePlayback!!.isLive,
                             season = activePlayback!!.season,
                             episode = activePlayback!!.episode,
                             posterPath = activePlayback!!.posterPath,
                             backdropPath = activePlayback!!.backdropPath,
-                            liveChannels = activePlayback!!.liveChannels,
-                            currentChannelIndex = activePlayback!!.currentChannelIndex,
                             onBackPressed = {
                                 activePlayback = null
                             }
