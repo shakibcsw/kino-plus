@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { moviesController } from '../controllers/movies.controller';
-import { ensureAuthenticated } from '../middlewares/auth.middleware';
+import { optionalAuthenticated } from '../middlewares/auth.middleware';
 
 const router = Router();
 
-// All movie/content endpoints require an active authenticated session
-router.use(ensureAuthenticated);
+// Allow authenticated or public browsing for movie content
+router.use(optionalAuthenticated);
 
 // Content lists/details come from TMDB and change slowly: allow a short private client cache.
 router.use((req, res, next) => {

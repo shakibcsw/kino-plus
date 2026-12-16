@@ -74,6 +74,18 @@ export async function ensureAuthenticated(req: Request, _res: Response, next: Ne
   return next(new ApiError(401, 'Authentication required. Please sign in via Google.'));
 }
 
+export async function optionalAuthenticated(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const hasAuth = (req.isAuthenticated && req.isAuthenticated()) || req.headers.authorization || req.headers.cookie;
+  if (hasAuth) {
+    try {
+      await ensureAuthenticated(req, res, () => {});
+    } catch {
+      // Continue unauthenticated if token verification fails
+    }
+  }
+  return next();
+}
+
 async function hasLiveSession(userId: string): Promise<boolean> {
   try {
     const res = await sessionQ.hasLiveSession(userId);
